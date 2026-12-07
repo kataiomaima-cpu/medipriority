@@ -26,8 +26,9 @@
     content: ""; position: absolute; left: -64px; bottom: 150px;
     width: 190px; height: 250px;
     background: url("../images/zellige.svg") no-repeat left top / 380px auto;
-    opacity: .6; pointer-events: none;
+    opacity: .35; pointer-events: none;
 }
+.sidebar > * { position: relative; z-index: 1; }   /* le menu reste toujours au-dessus du motif */
 
 .brand {
     margin: 0 10px 26px; padding-bottom: 22px;

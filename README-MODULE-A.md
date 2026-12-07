@@ -77,7 +77,7 @@ mvn clean package    # produit target/medipriority.war (nom exact : voir pom.xml
 Déploiement WildFly : démarrer WildFly, vérifier la datasource `MediPriorityDS`, copier le WAR dans `standalone/deployments/` (ou `jboss-cli : deploy`), ouvrir `http://localhost:8080/<contexte>/`.
 
 ## 8. Données de démonstration (facultatif)
-`src/main/resources/demo/demo-data-module-a.sql` : 6 spécialités, un patient fictif et 3 demandes (dont un rendez-vous).
+`src/main/resources/demo/specialites-chu-ibn-rochd.sql` (spécialités seules, à lancer en premier si besoin) et `demo-data-module-a.sql` : 19 spécialités du CHU, un patient fictif et 3 demandes (dont un rendez-vous).
 À exécuter **à la main**, une seule fois, après le premier démarrage (tables créées par Hibernate) :
 ```bash
 mysql -u <utilisateur> -p <base> < src/main/resources/demo/demo-data-module-a.sql
