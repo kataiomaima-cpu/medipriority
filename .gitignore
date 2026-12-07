@@ -3,3 +3,6 @@ target/
 *.log
 *.iml
 .idea/
+
+# Module A : documents médicaux téléversés (jamais dans Git)
+medipriority-documents/
