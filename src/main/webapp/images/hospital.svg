@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 200" fill="none" stroke="#152238" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M212 18c40-22 98-14 130 8 36 6 74 2 108 22 22 14 40 38 40 70v70H70c4-40 60-70 142-170z" fill="#F0DAD5" stroke="none" opacity=".75"/>
+  <!-- sol -->
+  <path d="M4 190c60-3 110-6 190-6h470" />
+  <!-- palmier -->
+  <path d="M112 186c4-40 2-80-6-118" stroke-width="2"/>
+  <path d="M108 70c-18-14-40-14-58-2M108 70c-6-22-24-34-44-34M108 70c10-20 28-30 50-28M108 70c20-10 44-6 58 10M108 70c-14 8-26 22-30 42M108 70c10 10 24 20 30 40"/>
+  <path d="M96 100c-6 4-10 8-12 14M120 100c6 4 10 8 12 14" stroke-width="1"/>
+  <!-- aile gauche -->
+  <path d="M178 184v-48h74v48M178 136l37-14 37 14"/>
+  <path d="M192 146h12v12h-12zM214 146h12v12h-12zM236 146h12v12h-12zM192 166h12v12h-12zM214 166h12v12h-12zM236 166h12v12h-12z" stroke-width="1.2"/>
+  <!-- tour centrale + H -->
+  <path d="M252 184V64h66v120M246 64h78"/>
+  <rect x="268" y="72" width="34" height="34" rx="2"/>
+  <path d="M277 80v18M293 80v18M277 89h16" stroke-width="1.8"/>
+  <path d="M262 122h10v10h-10zM280 122h10v10h-10zM298 122h10v10h-10zM262 146h10v10h-10zM280 146h10v10h-10zM298 146h10v10h-10zM262 168h10v10h-10zM298 168h10v10h-10z" stroke-width="1.2"/>
+  <path d="M284 184v-16h0" stroke-width="1.2"/>
+  <!-- aile principale -->
+  <path d="M324 184V98h222v86M318 98h234"/>
+  <g transform="rotate(-4 400 110)">
+    <rect x="338" y="82" width="124" height="38" rx="3" fill="#FBF3EF"/>
+    <text x="400" y="99" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="14" fill="#152238" stroke="none">CHU Ibn Rochd</text>
+    <text x="400" y="113" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#152238" stroke="none">Casablanca</text>
+  </g>
+  <path d="M338 134h18v14h-18zM366 134h18v14h-18zM394 134h18v14h-18zM422 134h18v14h-18zM450 134h18v14h-18zM478 134h18v14h-18zM506 134h18v14h-18z" stroke-width="1.2"/>
+  <path d="M338 162h18v16h-18zM366 162h18v16h-18zM394 162h18v16h-18zM422 162h18v16h-18zM450 162h18v16h-18zM478 162h18v16h-18zM506 162h18v16h-18z" stroke-width="1.2"/>
+  <path d="M346 134v14M346 162v16" stroke-width=".8"/>
+  <!-- auvent -->
+  <path d="M330 126h210" stroke-width="1"/>
+  <g transform="translate(18 0)"><!-- arbre -->
+  <path d="M590 186c2-26 0-46-4-62" stroke-width="2"/>
+  <path d="M586 126c-20 2-34-12-26-28 4-12 16-14 26-10 2-14 22-20 34-8 10-4 22 4 20 18 12 6 12 22 0 28-6 8-18 10-26 4-8 6-20 4-28-4z" fill="#FBF3EF"/>
+  <path d="M572 108c6-4 12-2 16 4M598 100c6-2 12 2 12 8M606 124c-4 6-12 8-18 4" stroke-width="1"/>
+  </g><!-- buissons -->
+  <path d="M168 184c-2-10 6-16 14-12 2-8 14-8 16 0 8-2 14 6 10 14M520 184c-2-8 4-14 12-12 2-8 14-8 16 0 8-2 12 6 8 12" stroke-width="1.2"/>
+</svg>

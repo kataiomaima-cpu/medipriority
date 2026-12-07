@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="352" cy="96" r="74" fill="#EBC3BC"/>
+  <!-- tige et feuilles -->
+  <g stroke="#5F7D5E" stroke-width="1.6">
+    <path d="M108 252c-4-60 4-120 36-196" fill="none"/>
+    <g transform="translate(140 64) rotate(-24) scale(1.05)"><path d="M0 0c-18-6-26-30-12-52 22 4 30 28 12 52z" fill="#B9CBB3"/><path d="M0 0c-4-16-6-30-12-52" stroke="#5F7D5E" stroke-width="1.2" fill="none"/></g><g transform="translate(128 98) rotate(-62) scale(1.1)"><path d="M0 0c-18-6-26-30-12-52 22 4 30 28 12 52z" fill="#B9CBB3"/><path d="M0 0c-4-16-6-30-12-52" stroke="#5F7D5E" stroke-width="1.2" fill="none"/></g><g transform="translate(136 134) rotate(28) scale(1.1)"><path d="M0 0c-18-6-26-30-12-52 22 4 30 28 12 52z" fill="#B9CBB3"/><path d="M0 0c-4-16-6-30-12-52" stroke="#5F7D5E" stroke-width="1.2" fill="none"/></g><g transform="translate(118 172) rotate(-70) scale(1.1)"><path d="M0 0c-18-6-26-30-12-52 22 4 30 28 12 52z" fill="#B9CBB3"/><path d="M0 0c-4-16-6-30-12-52" stroke="#5F7D5E" stroke-width="1.2" fill="none"/></g><g transform="translate(122 206) rotate(34) scale(1.1)"><path d="M0 0c-18-6-26-30-12-52 22 4 30 28 12 52z" fill="#B9CBB3"/><path d="M0 0c-4-16-6-30-12-52" stroke="#5F7D5E" stroke-width="1.2" fill="none"/></g><g transform="translate(112 236) rotate(-60) scale(1)"><path d="M0 0c-18-6-26-30-12-52 22 4 30 28 12 52z" fill="#B9CBB3"/><path d="M0 0c-4-16-6-30-12-52" stroke="#5F7D5E" stroke-width="1.2" fill="none"/></g><g transform="translate(150 36) rotate(12) scale(0.8)"><path d="M0 0c-18-6-26-30-12-52 22 4 30 28 12 52z" fill="#B9CBB3"/><path d="M0 0c-4-16-6-30-12-52" stroke="#5F7D5E" stroke-width="1.2" fill="none"/></g>
+  </g>
+  <!-- stéthoscope -->
+  <g stroke="#152238" stroke-width="2.4">
+    <path d="M388 100c26-12 56 6 54 40-2 34-38 56-72 54-28-2-44-10-52-14" fill="none"/>
+    <circle cx="444" cy="196" r="14" fill="#FBF3EF"/><circle cx="444" cy="196" r="6"/>
+    <path d="M362 70c8-8 16-4 18 4" fill="none" stroke-width="2"/>
+  </g>
+  <path d="M430 196c-30 4-60 0-84-6" stroke="#152238" stroke-width="2.4"/>
+  <!-- presse-papiers -->
+  <g transform="rotate(8 280 140)">
+    <rect x="216" y="42" width="152" height="208" rx="10" fill="#FBF6F3" stroke="#152238" stroke-width="2.4"/>
+    <path d="M226 52h132v186H226z" stroke="#152238" stroke-width="1" opacity=".25"/>
+    <rect x="262" y="30" width="60" height="26" rx="7" fill="#F0D9D5" stroke="#152238" stroke-width="2.2"/>
+    <circle cx="292" cy="38" r="5" fill="#FBF6F3" stroke="#152238" stroke-width="2"/>
+    <circle cx="292" cy="96" r="26" fill="#C9807F" stroke="none"/>
+    <path d="M292 82v28M278 96h28" stroke="#FFFFFF" stroke-width="5"/>
+    <path d="M240 142h104M240 160h104M240 178h72" stroke="#152238" stroke-width="2" opacity=".5"/>
+    <path d="M246 214c10-14 16-14 20-4s10 8 16-6 14 4 20-6" stroke="#152238" stroke-width="2" fill="none"/>
+  </g>
+</svg>
