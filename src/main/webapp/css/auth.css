@@ -1,0 +1,62 @@
+/* =========================================================================
+   MediPriority — pages de connexion et d'inscription (deux parties : bleu nuit + ivoire rosé)
+   ========================================================================= */
+
+.auth {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: 100vh;
+}
+
+/* ---------- Partie gauche : bleu nuit, logo, message rassurant ---------- */
+.auth-aside {
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 48px 52px;
+    background: var(--navy); color: var(--white);
+    border-radius: 0 64px 64px 0;
+}
+.auth-aside::before {                 /* motif zellige discret, coupé par le bord */
+    content: ""; position: absolute; right: -90px; bottom: -150px; width: 340px; height: 420px;
+    background: url("../images/zellige.svg") no-repeat left top / 520px auto;
+    opacity: .55; pointer-events: none;
+}
+.auth-brand { position: relative; text-decoration: none; color: var(--white); }
+.auth-brand .brand-mark {
+    display: block; width: 84px; height: 52px; margin: 0 0 6px; color: var(--rose-light);
+    fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.auth-brand .brand-name { font: 700 2.3rem/1.1 var(--font-title); }
+.auth-brand .brand-name span { color: var(--rose-light); }
+.auth-brand .brand-sub { display: block; margin-top: 8px; font-size: .9rem; color: rgba(255, 255, 255, .88); }
+
+.auth-message { position: relative; max-width: 26em; }
+.auth-message h2 { font-size: 2.2rem; color: var(--white); }
+.auth-message p { margin-top: 16px; font-size: 1.05rem; color: rgba(255, 255, 255, .9); }
+.auth-points { margin: 22px 0 0; padding: 0; list-style: none; }
+.auth-points li { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: rgba(255, 255, 255, .92); }
+.auth-points .icon { color: var(--rose-light); }
+.auth-note { position: relative; font-size: .85rem; color: rgba(255, 255, 255, .75); }
+
+/* ---------- Partie droite : formulaire ---------- */
+.auth-main { display: flex; align-items: center; justify-content: center; padding: 40px 28px; }
+.auth-card { width: 100%; max-width: 440px; }
+.auth-card h1 { font-size: 2.3rem; }
+.auth-card .lead { margin: 10px 0 8px; color: var(--muted); }
+.title-rule { width: 56px; height: 3px; background: var(--rose); border-radius: 2px; }
+.auth-card .title-rule { margin: 14px 0 28px; }
+.auth-card .btn-primary { width: 100%; padding: 14px 22px; font-size: 1.05rem; }
+.auth-switch { margin-top: 24px; text-align: center; color: var(--muted); }
+.auth-switch a { font-weight: 500; }
+.auth-back { display: block; margin-top: 14px; text-align: center; font-size: .9rem; }
+
+/* ---------- Écrans plus petits ---------- */
+@media (max-width: 900px) {
+    .auth { grid-template-columns: minmax(0, 1fr); }
+    .auth-aside { padding: 26px 24px; border-radius: 0 0 32px 32px; gap: 18px; }
+    .auth-aside::before { right: -120px; bottom: -120px; opacity: .4; }
+    .auth-message h2 { font-size: 1.6rem; }
+    .auth-points { display: none; }
+    .auth-note { display: none; }
+    .auth-main { padding: 32px 20px 44px; align-items: flex-start; }
+}
