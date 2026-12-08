@@ -124,6 +124,6 @@
 </div>
 
 <script id="initial-data" type="application/json">${initialJson}</script>
-<script src="${pageContext.request.contextPath}/js/dashboard.js?v=20261204b"></script>
+<script src="${pageContext.request.contextPath}/js/dashboard.js?v=20261204"></script>
 
 <%@ include file="_footer.jsp" %>

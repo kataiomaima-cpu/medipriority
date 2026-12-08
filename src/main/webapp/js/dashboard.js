@@ -72,7 +72,7 @@
   function renderInsights(d) {
     if (!changed('insights', d.insights)) return;
     var icons = { danger: '!', warn: '⚠', ok: '✓', info: 'i' };
-    $('insights').innerHTML = d.insights.slice(0, 3).map(function (i, n) {
+    $('insights').innerHTML = d.insights.map(function (i, n) {
       var action = i.link ? '<a class="btn small ' + (i.type === 'danger' ? '' : 'ghost') + '" href="' + BASE + i.link + '">' + esc(i.action) + '</a>' : '';
       return '<div class="insight ' + i.type + '" style="animation-delay:' + n * 80 + 'ms"><div class="ico">' + (icons[i.type] || 'i') + '</div>'
            + '<div class="txt">' + esc(i.text) + '</div>' + action + '</div>';

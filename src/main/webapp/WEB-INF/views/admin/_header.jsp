@@ -6,8 +6,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${pageTitle} - MediPriority</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261204b">
-  <c:if test="${active == 'dashboard'}"><link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboard.css?v=20261204b"></c:if>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261211">
+  <c:if test="${active == 'dashboard'}"><link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboard.css?v=20261211"></c:if>
   <script>
     /* Mode sombre : appliqué AVANT l'affichage pour éviter un flash blanc */
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -83,11 +83,6 @@
     <a class="item ${active == 'appointments' ? 'active' : ''}" href="${base}/appointments"><svg class="i"><use href="#i-calendar"/></svg>Rendez-vous</a>
   </nav>
 
-  <div class="side-note">
-    <b>L'IA extrait, le professionnel décide.</b>
-    Vous organisez les soins selon l'urgence validée.
-  </div>
-
   <div class="side-user">
     <div class="avatar lg">${currentInitials}</div>
     <div><b><c:out value="${currentName}"/></b><small>Administrateur</small></div>
@@ -133,3 +128,7 @@
   <div class="content page-in">
     <c:if test="${not empty success}"><div class="alert success"><svg class="i"><use href="#i-check-circle"/></svg><c:out value="${success}"/></div></c:if>
     <c:if test="${not empty error}"><div class="alert error"><svg class="i"><use href="#i-alert"/></svg><c:out value="${error}"/></div></c:if>
+
+
+
+

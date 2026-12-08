@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Accès interdit</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261204b">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261204">
 </head>
 <body>
 <div class="center-page">

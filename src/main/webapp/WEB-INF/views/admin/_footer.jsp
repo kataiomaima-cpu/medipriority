@@ -2,6 +2,6 @@
   </div>
 </div>
 <div id="toasts"></div>
-<script src="${pageContext.request.contextPath}/js/admin.js?v=20261204b"></script>
+<script src="${pageContext.request.contextPath}/js/admin.js?v=20261204"></script>
 </body>
 </html>
