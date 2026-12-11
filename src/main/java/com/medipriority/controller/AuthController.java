@@ -32,7 +32,7 @@ public class AuthController extends HttpServlet {
      * POINT D'INTÉGRATION : l'espace professionnel (module B) n'a pas encore de page d'accueil.
      * Quand B aura son contrôleur, mettre true et vérifier l'URL dans homePathFor().
      */
-    private static final boolean PROFESSIONAL_SPACE_AVAILABLE = false;
+    private static final boolean PROFESSIONAL_SPACE_AVAILABLE = true;
 
     @EJB private AuthService authService;
     @EJB private PatientService patientService;

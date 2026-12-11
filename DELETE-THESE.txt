@@ -1,0 +1,5 @@
+src/main/java/com/medipriority/dao/AIAnalysisDAO.java
+src/main/java/com/medipriority/dto/ExtractedInfo.java
+src/main/java/com/medipriority/service/DocumentAnalysisService.java
+src/main/java/com/medipriority/service/MockDocumentAnalysisService.java
+src/test/java/com/medipriority/service/MockDocumentAnalysisServiceTest.java

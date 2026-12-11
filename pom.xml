@@ -25,6 +25,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- Module B : lecture des PDF (texte + dessin des pages pour l'OCR). Embarquée dans le WAR. -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.3</version>
+        </dependency>
+
         <!-- Tests -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
