@@ -1,19 +1,28 @@
-# Partie administrateur MediPriority
+# MediPriority — Module C (Administrateur) seul
 
-Ce dossier contient le module C, ses données de démonstration et les entités partagées dont il dépend.
+Ce dossier contient **uniquement** la partie admin, plus le minimum partagé pour la faire tourner :
+`pom.xml`, `persistence.xml` et les entités (`entity/`), identiques au dépôt commun.
 
-## Comprendre le code
+## Comprendre le code (de la page vers la base)
 
-1. `AdminController` reçoit les URLs `/admin/*` et prépare les pages.
-2. `AuthFilter` vérifie la session et le rôle ADMIN.
-3. Les Services appliquent les règles métier.
-4. Les DAO accèdent à la base avec JPA.
-5. Les JSP affichent les pages ; `admin.css` et `dashboard.css` reprennent les couleurs et polices de « Mon profil ».
+1. `AdminController` reçoit les URLs `/admin/*`, appelle un Service, puis affiche une JSP.
+2. `AuthFilter` + `AdminGuard` : il faut être connecté avec le rôle ADMIN (clé de session `userId`).
+3. Les Services (`service/`) appliquent les règles et gèrent les transactions.
+4. Les DAO (`dao/`) lisent / écrivent la base avec JPA (JPQL).
+5. Les JSP (`WEB-INF/views/admin/`) affichent ; `admin.css` / `dashboard.css` donnent le style.
 
-La file ne prend en compte que les priorités actives validées par un professionnel. Elle trie URGENT, HIGH, MEDIUM, LOW, puis la demande la plus ancienne.
+Règle de la file : on lit les demandes `PRIORITIZED` avec une priorité validée (jamais le résultat brut de l'IA),
+tri URGENT > HIGH > MEDIUM > LOW, puis la demande la plus ancienne.
 
-## Démonstration locale
+## Lancer seule (sans le module A)
 
-Après déploiement sur WildFly avec la datasource `java:jboss/datasources/MediPriorityDS`, ouvre `/dev/module-c`. Le servlet de démonstration crée les données fictives si nécessaire, connecte l'administrateur de démo et ouvre `/admin`. Cette route est prévue pour le développement local.
+1. WildFly avec la datasource `java:jboss/datasources/MediPriorityDS` (MySQL, base `medipriority`), sous Java 25.
+2. Dans le dossier qui contient `pom.xml` : `mvn clean package -DskipTests`
+3. Copier `target/medipriority.war` dans `standalone/deployments`.
+4. Se connecter via la page `/login` du module A avec un compte de rôle ADMIN, puis ouvrir `/admin`
+   (le compte admin et les données de test se créent dans MySQL, ou avec le module A).
 
-Le reste du module conserve les fonctionnalités d'origine : gestion des spécialités et créneaux, file, attribution et suivi des rendez-vous, statistiques, export et historique.
+## Au moment de fusionner avec A et B
+
+- Le module A fournit `/login` et enregistre `userId` en session : l'admin y est redirigé vers `/admin`.
+- Copier uniquement les fichiers listés dans `FICHIERS_MODULE_C.txt`.

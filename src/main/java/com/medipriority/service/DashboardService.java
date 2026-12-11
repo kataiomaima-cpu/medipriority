@@ -23,7 +23,6 @@ import java.util.*;
  * Module C : calcule TOUTES les données du tableau de bord à partir de la base MySQL.
  * Le résultat est une Map (clé -> valeur) que l'on transforme en JSON (classe Json) :
  *   - au chargement de la page (JSON intégré dans le HTML),
- *   - puis toutes les 8 secondes par la page elle-même (URL /admin/api/dashboard).
  */
 @Stateless
 public class DashboardService {
@@ -137,11 +136,14 @@ public class DashboardService {
         if (urgent > 0) {
             insights.add(insight("danger", urgent + (urgent == 1 ? " demande urgente attend" : " demandes urgentes attendent") + " un créneau.", "/admin/queue", "Traiter"));
         }
+        // Une seule alerte pour toutes les spécialités qui manquent de créneaux (au lieu d'une alerte par spécialité)
+        List<String> lacking = new ArrayList<>();
         for (Map.Entry<String, long[]> e : bySpecialty.entrySet()) {
             long free = e.getValue()[0], waiting = e.getValue()[2];
-            if (waiting > free) {
-                insights.add(insight("warn", e.getKey() + " : " + waiting + " en attente pour " + free + " créneau(x) libre(s).", "/admin/slots", "Ajouter des créneaux"));
-            }
+            if (waiting > free) lacking.add(e.getKey() + " (" + waiting + ")");
+        }
+        if (!lacking.isEmpty()) {
+            insights.add(insight("warn", "Manque de créneaux libres : " + String.join(", ", lacking) + ".", "/admin/slots", "Ajouter des créneaux"));
         }
         if (oldestHours >= 72) {
             insights.add(insight("warn", "Une demande attend depuis plus de " + (oldestHours / 24) + " jours.", "/admin/queue", "Voir la file"));

@@ -50,10 +50,6 @@
         <option value="all">Toutes les spécialités</option>
         <c:forEach var="s" items="${specialties}"><option value="${s.id}"><c:out value="${s.name}"/></option></c:forEach>
       </select>
-      <div class="seg">
-        <button type="button" class="on" data-view="table"><svg class="i sm"><use href="#i-list"/></svg>Liste</button>
-        <button type="button" data-view="agenda"><svg class="i sm"><use href="#i-calendar"/></svg>Calendrier</button>
-      </div>
     </div>
 
     <div class="scroll-x">
@@ -90,7 +86,6 @@
         </tbody>
       </table>
     </div>
-    <div class="agenda"></div>
     <div class="table-foot">
       <span><span data-count data-suffix=" rendez-vous affiché(s)">${rows.size()} rendez-vous affiché(s)</span></span>
       <span class="r"><span data-sync="Dernière synchro : "></span></span>

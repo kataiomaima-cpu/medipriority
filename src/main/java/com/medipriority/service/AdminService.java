@@ -78,20 +78,6 @@ public class AdminService {
         slotDao.delete(slot);
     }
 
-    /** Supprime les créneaux cochés. Retourne {supprimés, ignorés} (un créneau attribué n'est jamais supprimé). */
-    public int[] deleteSlots(Long adminUserId, List<Long> slotIds) {
-        guard.requireAdmin(adminUserId);
-        if (slotIds == null || slotIds.isEmpty()) throw new BusinessRuleException("Cochez au moins un créneau.");
-        int deleted = 0, skipped = 0;
-        for (Long id : slotIds) {
-            Slot slot = id == null ? null : slotDao.find(id);
-            if (slot == null || !slot.isAvailable()) { skipped++; continue; }
-            slotDao.delete(slot);
-            deleted++;
-        }
-        return new int[]{deleted, skipped};
-    }
-
     /**
      * « Génération rapide » : crée des créneaux de 30 min, du lundi au vendredi, entre deux heures,
      * pendant N jours à partir d'une date. specialtyId == null : pour toutes les spécialités.

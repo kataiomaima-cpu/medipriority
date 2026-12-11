@@ -3,8 +3,8 @@
 ## Ce que contient ce module (fichiers AJOUTÉS, aucune entité commune modifiée)
 | Dossier | Fichiers |
 |---|---|
-| `controller/` | `AdminController` (pages admin + API JSON + export CSV), `AuthFilter` (protège /admin/*), `DevSetupServlet` (outil de test, à supprimer) |
-| `service/` | `AdminGuard`, `SpecialtyService`, `AdminService`, `QueueService`, `AppointmentService`, `DashboardService` (données du tableau de bord), `DemoDataService` (test, à supprimer) |
+| `controller/` | `AdminController` (pages admin + API JSON + export CSV), `AuthFilter` (protège /admin/*) (outil de test, à supprimer) |
+| `service/` | `AdminGuard`, `SpecialtyService`, `AdminService`, `QueueService`, `AppointmentService`, `DashboardService` (données du tableau de bord) (test, à supprimer) |
 | `dao/` | `SpecialtyDAO`, `SlotDAO`, `QueueDAO`, `AppointmentDAO` |
 | `entity/` | `Slot` (nouvelle table `slots` : créneaux, propre au Module C) |
 | `dto/` | `DashboardStats`, `QueueRow`, `AppointmentRow` |
@@ -31,8 +31,6 @@ Navigateur -> `AdminController` -> Service (@Stateless, règles + transaction) -
 
 ## Tester le Module C seul
 1. Datasource WildFly créée (voir README principal), WAR déployé.
-2. Ouvrir `http://localhost:8080/medipriority/dev/module-c` : crée les données fictives (si la base est vide) et ouvre l'espace admin.
+2. Se connecter avec un compte ADMIN (page `/login` du module A), puis ouvrir `/admin`.
 3. `mvn test` pour les tests.
 
-## À l'intégration
-Supprimer `DevSetupServlet` et `DemoDataService`.

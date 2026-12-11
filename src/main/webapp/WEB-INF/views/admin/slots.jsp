@@ -73,21 +73,16 @@
       <option value="free">Libre</option><option value="taken">Réservé</option><option value="past">Passé</option>
     </select>
     <span class="spacer"></span>
-    <div class="seg">
-      <button type="button" class="on" data-view="table"><svg class="i sm"><use href="#i-list"/></svg>Tableau</button>
-      <button type="button" data-view="agenda"><svg class="i sm"><use href="#i-calendar"/></svg>Calendrier</button>
-    </div>
   </div>
 
   <div class="scroll-x">
     <table class="t">
-      <thead><tr><th style="width:44px"><input type="checkbox" data-selall aria-label="Tout cocher"></th><th>Date et heure</th><th>Spécialité</th><th>Professionnel</th><th>Occupation</th><th>État</th><th style="text-align:right">Actions</th></tr></thead>
+      <thead><tr><th>Date et heure</th><th>Spécialité</th><th>Professionnel</th><th>Occupation</th><th>État</th><th style="text-align:right">Actions</th></tr></thead>
       <tbody>
         <c:forEach var="r" items="${rows}">
           <tr data-row data-spec="${r.specialtyId}" data-state="${r.state}" data-date="${r.isoDate}" data-time="${r.timeText}"
               data-title="<c:out value='${r.specialtyName}'/>" data-sub="${r.stateLabel}" data-color="${r.color}"
               data-q="<c:out value='${fn:toLowerCase(r.specialtyName)} ${fn:toLowerCase(r.professional)} ${fn:toLowerCase(r.dayText)} ${r.isoDate} ${r.timeText}'/>">
-            <td><c:if test="${r.free}"><input type="checkbox" class="rowchk" name="ids" value="${r.id}" form="bulkForm" aria-label="Sélectionner"></c:if></td>
             <td class="cell-time"><b>${r.timeText}</b><small>${r.dayText}</small></td>
             <td><span class="spec" style="--dot:${r.color}"><c:out value="${r.specialtyName}"/></span></td>
             <td class="muted"><c:out value="${r.professional}"/></td>
@@ -106,16 +101,11 @@
             </td>
           </tr>
         </c:forEach>
-        <tr class="empty-row" data-empty ${empty rows ? '' : 'hidden'}><td colspan="7">Aucun créneau à afficher. Utilisez « Génération rapide » pour en créer.</td></tr>
+        <tr class="empty-row" data-empty ${empty rows ? '' : 'hidden'}><td colspan="6">Aucun créneau à afficher. Utilisez « Génération rapide » pour en créer.</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="agenda"></div>
 
-  <form id="bulkForm" method="post" action="${base}/slots/delete-many" onsubmit="return confirm('Supprimer les créneaux sélectionnés ?');">
-    <div class="bulk"><span data-n>0 créneau(x) sélectionné(s)</span><span class="spacer"></span>
-      <button class="btn danger small" type="submit"><svg class="i sm"><use href="#i-trash"/></svg>Supprimer la sélection</button></div>
-  </form>
   <div class="table-foot">
     <span><span data-count data-suffix=" créneau(x) affiché(s)">${rows.size()} créneau(x) affiché(s)</span></span>
     <span class="r"><span data-sync="Dernière synchro : "></span></span>

@@ -6,19 +6,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${pageTitle} - MediPriority</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261211">
-  <c:if test="${active == 'dashboard'}"><link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboard.css?v=20261211"></c:if>
-  <script>
-    /* Mode sombre : appliqué AVANT l'affichage pour éviter un flash blanc */
-    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
-  </script>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261211e">
+  <c:if test="${active == 'dashboard'}"><link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboard.css?v=20261211e"></c:if>
 </head>
 <body>
 <c:set var="base" value="${pageContext.request.contextPath}/admin"/>
 
 <%-- Sprite d'icônes : on les utilise partout avec <svg class="i"><use href="#i-nom"/></svg> --%>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
@@ -31,7 +26,6 @@
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
@@ -99,7 +93,6 @@
       </div>
     </div>
     <div class="right">
-      <button class="icon-btn" id="themeToggle" title="Mode clair / sombre" aria-label="Mode sombre"><svg class="i"><use href="#i-moon"/></svg></button>
       <div class="anchor">
         <button class="icon-btn" id="bellBtn" aria-label="Notifications" data-menu="bellMenu">
           <svg class="i"><use href="#i-bell"/></svg><c:if test="${waitingCount > 0}"><span class="dot"></span></c:if>

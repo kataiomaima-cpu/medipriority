@@ -33,11 +33,10 @@ import java.util.*;
  *
  * URL gérées :
  *   GET  /admin, /admin/specialties, /admin/slots, /admin/queue, /admin/appointments
- *   GET  /admin/api/dashboard        : données du tableau de bord en JSON (rafraîchies toutes les 8 s)
  *   GET  /admin/api/history?id=      : historique d'un rendez-vous en JSON
  *   GET  /admin/export?type=         : CSV (queue, specialties, slots, appointments) - s'ouvre dans Excel
  *   POST /admin/specialties/save | /admin/specialties/delete
- *   POST /admin/slots/save | /admin/slots/delete | /admin/slots/delete-many | /admin/slots/generate
+ *   POST /admin/slots/save | /admin/slots/delete | /admin/slots/generate
  *   POST /admin/queue/assign
  *   POST /admin/appointments/status
  */
@@ -59,7 +58,6 @@ public class AdminController extends HttpServlet {
         if (path == null || path.equals("/")) path = "/dashboard";
 
         // Ces URL ne renvoient pas une page HTML : on répond directement.
-        if (path.equals("/api/dashboard")) { sendDashboardJson(req, resp); return; }
         if (path.equals("/api/history")) { sendHistoryJson(req, resp); return; }
         if (path.equals("/export")) { sendCsv(req, resp); return; }
 
@@ -80,7 +78,7 @@ public class AdminController extends HttpServlet {
 
         switch (path) {
             case "/dashboard":
-                // Le tableau de bord est dessiné par dashboard.js à partir de ce JSON (puis rafraîchi toutes les 8 s)
+                // Le tableau de bord est dessiné par dashboard.js à partir de ce JSON
                 req.setAttribute("initialJson", Json.write(dashboardService.build(me.getFullName())));
                 show(req, resp, "dashboard", "Tableau de bord", "GÉNÉRAL");
                 break;
@@ -159,16 +157,6 @@ public class AdminController extends HttpServlet {
                     session.setAttribute("success", "Créneau supprimé.");
                     break;
 
-                case "/slots/delete-many": {
-                    redirectTo = "/admin/slots";
-                    List<Long> ids = new ArrayList<>();
-                    String[] values = req.getParameterValues("ids");
-                    if (values != null) for (String v : values) ids.add(toLong(v));
-                    int[] result = adminService.deleteSlots(adminId, ids);
-                    session.setAttribute("success", result[0] + " créneau(x) supprimé(s)"
-                            + (result[1] > 0 ? " · " + result[1] + " ignoré(s) (déjà attribués)." : "."));
-                    break;
-                }
 
                 case "/slots/generate": {
                     redirectTo = "/admin/slots";
@@ -224,13 +212,6 @@ public class AdminController extends HttpServlet {
             case "appointments" -> "/admin/appointments";
             default -> fallback;
         };
-    }
-
-    private void sendDashboardJson(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        User me = guard.requireAdmin(userId(req));
-        resp.setContentType("application/json;charset=UTF-8");
-        resp.setHeader("Cache-Control", "no-store");
-        resp.getWriter().write(Json.write(dashboardService.build(me.getFullName())));
     }
 
     /** Historique d'un rendez-vous (fenêtre « Historique » de la page Rendez-vous). */

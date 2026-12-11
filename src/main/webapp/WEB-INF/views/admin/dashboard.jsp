@@ -3,11 +3,11 @@
 <%@ include file="_header.jsp" %>
 
 <%-- Cette page est seulement le "squelette". dashboard.js la remplit avec les données de la base (JSON)
-     et la met à jour toutes les 8 secondes. --%>
+     (pour de nouvelles données, on recharge la page). --%>
 <div class="page-head">
   <div>
     <h2>Tableau de bord</h2>
-    <p>Vue d'ensemble de l'activité, mise à jour en direct depuis la base de données.</p>
+    <p>Vue d'ensemble de l'activité, chiffres issus de la base de données.</p>
   </div>
   <div class="actions">
     <a class="btn ghost" href="${base}/export?type=queue" title="Télécharger la file au format CSV (Excel)"><svg class="i"><use href="#i-download"/></svg>Exporter</a>
@@ -21,7 +21,6 @@
   <!-- ============ Bandeau d'accueil + illustration ============ -->
   <section class="hero">
     <div>
-      <div class="live" id="live"><span class="dot"></span><span id="liveText">Connexion à la base…</span></div>
       <h2 id="greeting">Bonjour</h2>
       <div class="date" id="today"></div>
       <p class="lead" id="lead">Chargement des données…</p>
@@ -77,53 +76,41 @@
   </section>
 
   <!-- ============ Alertes intelligentes ============ -->
-  <div class="insights reveal" style="--i:1" id="insights"></div>
+  <div class="insights" id="insights"></div>
 
   <!-- ============ Chiffres clés ============ -->
   <div class="kpis" id="kpis"></div>
 
-  <!-- ============ Graphiques ============ -->
-  <div class="row r2">
-    <div class="card reveal" style="--i:3">
-      <div class="card-head"><h2>Demandes reçues</h2><small>7 derniers jours</small></div>
-      <div class="chart" id="lineChart"></div>
-    </div>
-    <div class="card reveal" style="--i:4">
+  <!-- ============ Graphique + barres ============ -->
+  <div class="row r3">
+    <div class="card">
       <div class="card-head"><h2>File par priorité</h2><small>validée par un professionnel</small></div>
       <div class="donut-wrap">
         <div class="donut" id="donut"></div>
         <div class="legend" id="legend"></div>
       </div>
     </div>
-  </div>
-
-  <div class="row r3">
-    <div class="card reveal" style="--i:5">
+    <div class="card">
       <div class="card-head"><h2>Créneaux par spécialité</h2><small>à venir</small></div>
       <div id="bars"></div>
       <div class="key"><span><i style="background:var(--primary)"></i>Pris</span><span><i style="background:var(--green)"></i>Libres</span></div>
     </div>
-    <div class="card reveal" style="--i:6">
-      <div class="card-head"><h2>Rendez-vous à venir</h2><small>7 prochains jours</small></div>
-      <div class="minibars" id="miniBars"></div>
-      <div class="timeline" id="timeline"></div>
-    </div>
   </div>
 
-  <!-- ============ Demandes à traiter (en direct) ============ -->
-  <div class="card reveal" style="--i:7">
+  <div class="card">
+    <div class="card-head"><h2>Rendez-vous à venir</h2><small>7 prochains jours</small></div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <!-- ============ Demandes à traiter ============ -->
+  <div class="card">
     <div class="card-head"><h2>Demandes à traiter en priorité</h2><a class="btn soft small" href="${base}/queue">Voir toute la file</a></div>
     <div id="queueBox"></div>
   </div>
 
-  <!-- ============ Panneau de démonstration (à supprimer à l'intégration) ============ -->
-  <div class="card demo reveal" style="--i:8">
-    <div><strong>Mode démonstration</strong><div class="muted">Simule l'arrivée d'une demande déjà priorisée par un professionnel : regardez le tableau de bord se mettre à jour tout seul.</div></div>
-    <button class="btn" id="simulate"><svg class="i sm"><use href="#i-zap"/></svg>Simuler une nouvelle demande</button>
-  </div>
 </div>
 
 <script id="initial-data" type="application/json">${initialJson}</script>
-<script src="${pageContext.request.contextPath}/js/dashboard.js?v=20261204"></script>
+<script src="${pageContext.request.contextPath}/js/dashboard.js?v=20261211e"></script>
 
 <%@ include file="_footer.jsp" %>

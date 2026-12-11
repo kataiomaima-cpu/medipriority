@@ -71,12 +71,11 @@
 
   <div class="scroll-x">
     <table class="t">
-      <thead><tr><th class="grip"></th><th>Icône</th><th>Nom</th><th>Description</th><th>Créneaux</th><th>État</th><th style="text-align:right">Actions</th></tr></thead>
-      <tbody data-reorder>
+      <thead><tr><th>Icône</th><th>Nom</th><th>Description</th><th>Créneaux</th><th>État</th><th style="text-align:right">Actions</th></tr></thead>
+      <tbody>
         <c:forEach var="r" items="${rows}">
           <tr data-row data-name="<c:out value='${r.name}'/>" data-tab="${r.active ? 'active' : 'inactive'}"
               data-q="<c:out value='${fn:toLowerCase(r.name)} ${fn:toLowerCase(r.description)}'/>">
-            <td class="grip" title="Glisser pour changer l'ordre"><svg class="i"><use href="#i-grip"/></svg></td>
             <td><span class="sico"><svg class="i"><use href="#i-${r.icon}"/></svg></span></td>
             <td class="cell-name"><b><c:out value="${r.name}"/></b><small>ID ${r.idText}</small></td>
             <td class="muted"><c:out value="${r.description}"/></td>
@@ -93,7 +92,7 @@
             </td>
           </tr>
         </c:forEach>
-        <tr class="empty-row" data-empty ${empty rows ? '' : 'hidden'}><td colspan="7">Aucune spécialité à afficher.</td></tr>
+        <tr class="empty-row" data-empty ${empty rows ? '' : 'hidden'}><td colspan="6">Aucune spécialité à afficher.</td></tr>
       </tbody>
     </table>
   </div>

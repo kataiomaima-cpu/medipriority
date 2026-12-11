@@ -130,23 +130,6 @@ class AdminServiceTest {
     }
 
     @Test
-    void deleteSlotsRemovesOnlyFreeOnes() {
-        Slot free = new Slot();
-        Slot taken = new Slot();
-        taken.setAppointment(new Appointment());
-        when(slotDao.find(1L)).thenReturn(free);
-        when(slotDao.find(2L)).thenReturn(taken);
-
-        int[] result = service.deleteSlots(1L, List.of(1L, 2L));
-
-        assertEquals(1, result[0]);   // supprimé
-        assertEquals(1, result[1]);   // ignoré (attribué)
-        verify(slotDao).delete(free);
-        verify(slotDao, never()).delete(taken);
-        assertThrows(BusinessRuleException.class, () -> service.deleteSlots(1L, List.of()));
-    }
-
-    @Test
     void countConflictsDetectsOverlapsInTheSameSpecialtyOnly() {
         Specialty other = new Specialty();
         other.setId(9L);

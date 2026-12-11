@@ -486,7 +486,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid rgba(181,99,101,.
 .page-head > *, .page-head .actions { position: relative; z-index: 1; }
 .page-head h2 { max-width: 58%; font-size: 2.15rem; }
 .page-head p { max-width: 42ch; }
-.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .kpi { border-radius: 20px; background: var(--card); }
 .kpi::after { opacity: .1; }
 @media (max-width: 700px) {
@@ -501,3 +501,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid rgba(181,99,101,.
 .sidebar .nav { flex: 1; min-height: 0; }
 .sidebar .side-user { flex: none; }
 .side-user { padding-bottom: 18px; }
+
+/* Cartes de chiffres compactes : 4 par ligne tant que la fenêtre le permet */
+.kpi { padding: 13px 15px 12px; border-radius: 16px; }
+.kpi::after { width: 90px; height: 90px; right: -28px; top: -28px; }
+.kpi .head { margin-bottom: 9px; gap: 8px; }
+.kpi .ico { width: 28px; height: 28px; border-radius: 9px; }
+.kpi .lbl { font-size: 12.5px; }
+.kpi .num { font-size: 27px; letter-spacing: -.8px; }
+.kpi .sub { margin-top: 6px; font-size: 11.5px; min-height: 14px; }

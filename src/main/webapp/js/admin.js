@@ -1,25 +1,18 @@
 /* ==================================================================
    Petits comportements communs à toutes les pages admin (MediPriority, Module C)
-   1. mode sombre, menu, cloche
+   1. menu, cloche
    2. fenêtres (dialog) : <button data-open="idDeLaFenetre">
-   3. tableaux : recherche, filtres, onglets, tri, vue calendrier
+   3. tableaux : recherche, filtres, onglets, tri
    4. cases à cocher (suppression groupée)
    5. fenêtre « Attribuer un créneau » et fenêtre « Historique »
    ================================================================== */
 (function () {
   'use strict';
-  var root = document.documentElement;
   function $(id) { return document.getElementById(id); }
   function all(sel, from) { return Array.prototype.slice.call((from || document).querySelectorAll(sel)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  /* ---------- 1. Mode sombre, menu, cloche ---------- */
-  $('themeToggle').addEventListener('click', function () {
-    var dark = root.getAttribute('data-theme') === 'dark';
-    if (dark) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'dark');
-    try { localStorage.setItem('theme', dark ? 'light' : 'dark'); } catch (e) {}
-    document.dispatchEvent(new Event('themechange'));
-  });
+  /* ---------- 1. Menu, cloche ---------- */
   $('menuToggle').addEventListener('click', function () {
     if (window.innerWidth > 900) document.body.classList.toggle('collapsed');
     else $('sidebar').classList.toggle('open');
@@ -69,8 +62,6 @@
     var controls = all('[data-f]', scope);
     var emptyRow = scope.querySelector('[data-empty]');
     var counter = scope.querySelector('[data-count]');
-    var agenda = scope.querySelector('.agenda');
-    var view = 'table';
 
     function apply() {
       var shown = 0;
@@ -83,13 +74,9 @@
         });
         r.hidden = !ok;
         if (ok) shown++;
-        var chk = r.querySelector('.rowchk');                       // une ligne masquée ne reste pas cochée
-        if (chk && !ok) chk.checked = false;
       });
       if (emptyRow) emptyRow.hidden = shown !== 0;
       if (counter) counter.textContent = shown + (counter.getAttribute('data-suffix') || '');
-      updateBulk(scope);
-      if (view === 'agenda') buildAgenda();
     }
 
     controls.forEach(function (c) {
@@ -114,100 +101,11 @@
         rows.slice().sort(function (a, b) {
           return (asc ? 1 : -1) * a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'), 'fr');
         }).forEach(function (r) { body.insertBefore(r, emptyRow); });
-        saveOrder();
         sortBtn.querySelector('span').textContent = asc ? 'Trier par nom (A→Z)' : 'Trier par nom (Z→A)';
       });
     }
 
-    /* Réordonner les lignes par glisser-déposer (l'ordre est mémorisé dans ce navigateur) */
-    var reorderBody = scope.querySelector('tbody[data-reorder]');
-    var ORDER_KEY = 'order:' + location.pathname;
-    function saveOrder() {
-      if (!reorderBody) return;
-      try { localStorage.setItem(ORDER_KEY, JSON.stringify(all('[data-row]', reorderBody).map(function (r) { return r.getAttribute('data-name'); }))); } catch (e) {}
-    }
-    if (reorderBody) {
-      try {
-        JSON.parse(localStorage.getItem(ORDER_KEY) || '[]').forEach(function (name) {
-          rows.forEach(function (r) { if (r.getAttribute('data-name') === name) reorderBody.insertBefore(r, emptyRow); });
-        });
-      } catch (e) {}
-      var dragged = null;
-      rows.forEach(function (r) {
-        var grip = r.querySelector('.grip');
-        if (!grip) return;
-        grip.addEventListener('mousedown', function () { r.draggable = true; });
-        r.addEventListener('dragstart', function (e) {
-          dragged = r; r.classList.add('dragging');
-          e.dataTransfer.effectAllowed = 'move';
-          try { e.dataTransfer.setData('text/plain', 'row'); } catch (err) {}
-        });
-        r.addEventListener('dragend', function () {
-          r.draggable = false; r.classList.remove('dragging');
-          rows.forEach(function (x) { x.classList.remove('drop-before'); });
-          dragged = null; saveOrder();
-        });
-        r.addEventListener('dragover', function (e) {
-          if (!dragged || dragged === r) return;
-          e.preventDefault();
-          rows.forEach(function (x) { x.classList.remove('drop-before'); });
-          r.classList.add('drop-before');
-        });
-        r.addEventListener('drop', function (e) {
-          e.preventDefault();
-          if (dragged && dragged !== r) reorderBody.insertBefore(dragged, r);
-        });
-      });
-    }
-
-    /* Vue Tableau / Calendrier */
-    all('[data-view]', scope).forEach(function (b) {
-      b.addEventListener('click', function () {
-        view = b.getAttribute('data-view');
-        all('[data-view]', scope).forEach(function (x) { x.classList.toggle('on', x === b); });
-        var table = scope.querySelector('.scroll-x');
-        if (table) table.style.display = view === 'table' ? '' : 'none';
-        if (agenda) agenda.classList.toggle('show', view === 'agenda');
-        if (view === 'agenda') buildAgenda();
-      });
-    });
-
-    function buildAgenda() {
-      var days = {};
-      rows.filter(function (r) { return !r.hidden; }).forEach(function (r) {
-        var d = r.getAttribute('data-date');
-        if (d) (days[d] = days[d] || []).push(r);
-      });
-      var keys = Object.keys(days).sort();
-      agenda.innerHTML = keys.map(function (k) {
-        var label = new Date(k + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-        var chips = days[k].sort(function (a, b) { return a.getAttribute('data-time') < b.getAttribute('data-time') ? -1 : 1; }).map(function (r) {
-          return '<div class="chip"><b>' + esc(r.getAttribute('data-time')) + '</b><i class="dot" style="background:' + esc(r.getAttribute('data-color')) + '"></i>'
-               + '<span>' + esc(r.getAttribute('data-title')) + '</span><small>' + esc(r.getAttribute('data-sub')) + '</small></div>';
-        }).join('');
-        return '<div class="day"><h4>' + esc(label) + '</h4>' + chips + '</div>';
-      }).join('') || '<div class="none">Rien à afficher pour ces filtres.</div>';
-    }
   });
-
-  /* ---------- 4. Cases à cocher (suppression groupée) ---------- */
-  function updateBulk(scope) {
-    var bar = scope.querySelector('.bulk');
-    if (!bar) return;
-    var n = all('.rowchk:checked', scope).length;
-    bar.classList.toggle('show', n > 0);
-    bar.querySelector('[data-n]').textContent = n + ' créneau(x) sélectionné(s)';
-    var master = scope.querySelector('[data-selall]');
-    if (master) master.checked = n > 0 && n === all('.rowchk', scope).filter(function (c) { return !c.closest('tr').hidden; }).length;
-  }
-  all('[data-selall]').forEach(function (master) {
-    var scope = master.closest('[data-scope]');
-    master.addEventListener('change', function () {
-      all('.rowchk', scope).forEach(function (c) { if (!c.closest('tr').hidden) c.checked = master.checked; });
-      updateBulk(scope);
-    });
-  });
-  all('.rowchk').forEach(function (c) { c.addEventListener('change', function () { updateBulk(c.closest('[data-scope]')); }); });
 
   /* ---------- 5a. Fenêtre « Attribuer un créneau » ---------- */
   var dataEl = $('assignData');
