@@ -23,7 +23,6 @@ import java.util.*;
  * Module C : calcule TOUTES les données du tableau de bord à partir de la base MySQL.
  * Le résultat est une Map (clé -> valeur) que l'on transforme en JSON (classe Json) :
  *   - au chargement de la page (JSON intégré dans le HTML),
- *   - puis toutes les 8 secondes par la page elle-même (URL /admin/api/dashboard).
  */
 @Stateless
 public class DashboardService {
