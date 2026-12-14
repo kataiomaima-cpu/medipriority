@@ -73,7 +73,7 @@ public class DocumentParser {
         if (t.contains("compte rendu") || t.contains("compte-rendu")) return "Compte rendu médical";
         if (t.contains("certificat")) return "Certificat médical";
         if (t.contains("radiograph") || t.contains("radiolog") || t.contains("echograph")
-                || t.contains("scanner") || Pattern.compile("\\birm\\b").matcher(t).find()) return "Imagerie médicale";
+                || t.contains("scanner") || Pattern.compile("\\birm\\b").matcher(t).find()) return "Imagerie médicale";// \b means boundary
         if (t.contains("analyse") || t.contains("biolog") || t.contains("hemogramme")) return "Résultats d'analyses";
         return null;
     }
