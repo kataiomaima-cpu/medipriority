@@ -4,6 +4,7 @@ import com.medipriority.dao.RequestReviewDAO;
 import com.medipriority.entity.Role;
 import com.medipriority.entity.User;
 import com.medipriority.util.BusinessRuleException;
+
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 
@@ -11,7 +12,7 @@ import jakarta.ejb.Stateless;
 @Stateless
 public class ProfessionalGuard {
 
-    @EJB
+    @EJB// the injection I revised
     private RequestReviewDAO requestDao;
 
     public User requireProfessional(Long userId) {

@@ -1,12 +1,19 @@
 package com.medipriority.dao;
 
-import com.medipriority.entity.*;
+import java.util.List;
+
+import com.medipriority.entity.AppointmentRequest;
+import com.medipriority.entity.MedicalDocument;
+import com.medipriority.entity.RequestStatus;
+import com.medipriority.entity.User;
+
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import java.util.List;
 
 /** Read access used by the professional space (Module B). */
+/*!!!!!! the current version doesn't fully use all of them since I made so many changes
+I only use findUserById which is used by (ProfessionalGuard) */
 @Stateless
 public class RequestReviewDAO {
 
@@ -17,6 +24,7 @@ public class RequestReviewDAO {
         return em.find(AppointmentRequest.class, id);
     }
 
+    //the only one used for now
     public User findUserById(Long id) {
         return em.find(User.class, id);
     }

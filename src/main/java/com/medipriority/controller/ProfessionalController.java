@@ -1,5 +1,17 @@
 package com.medipriority.controller;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import com.medipriority.dto.ReviewRow;
 import com.medipriority.entity.AppointmentRequest;
 import com.medipriority.entity.MedicalDocument;
@@ -13,6 +25,7 @@ import com.medipriority.util.BusinessRuleException;
 import com.medipriority.util.CsrfToken;
 import com.medipriority.util.Labels;
 import com.medipriority.util.SessionKeys;
+
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -20,18 +33,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
+//java.* is for java tools like (files, path), streams (outputstream), encoding of names, dates, lists and maps
 /**
  * Module B : espace professionnel. Le contrôleur reçoit la requête, appelle les services, puis affiche une JSP.
  * (L'accès est déjà protégé par ProfessionalAuthFilter : ici on sait que l'utilisateur est un professionnel.)
@@ -68,7 +70,7 @@ public class ProfessionalController extends HttpServlet {
         List<ReviewRow> rows = new ArrayList<>();
         int toExamine = 0, evaluated = 0, urgent = 0, high = 0, medium = 0, low = 0;
         Long firstToExamine = null;                     // la demande à examiner la plus ancienne (bouton de la bannière)
-        for (AppointmentRequest r : reviewService.getRequests()) {
+        for (AppointmentRequest r : reviewService.getRequests()/*every request that hasn't an appointment */) {
             PriorityAssessment active = priorityService.getActiveAssessment(r.getId());
             rows.add(new ReviewRow(r, active));
 
@@ -77,7 +79,7 @@ public class ProfessionalController extends HttpServlet {
                 if (firstToExamine == null) firstToExamine = r.getId();
             }
             if (active != null) {
-                evaluated++;
+                evaluated++; // not used or displayed 
                 switch (active.getLevel()) {
                     case URGENT: urgent++; break;
                     case HIGH: high++; break;
@@ -99,15 +101,17 @@ public class ProfessionalController extends HttpServlet {
 
     private void showReview(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
-            Long id = parseId(req.getParameter("id"));
-            AppointmentRequest request = reviewService.getRequest(id);
-            req.setAttribute("appRequest", request);
-            req.setAttribute("documents", reviewService.getDocuments(id));
-            req.setAttribute("analyses", reviewService.getAnalyses(id));
-            req.setAttribute("active", priorityService.getActiveAssessment(id));
+            //-----------step1: which request?
+            Long id = parseId(req.getParameter("id"));// id in the path, string, become digit
+            AppointmentRequest request = reviewService.getRequest(id);//loading the request, BusinessRuleException if it's not working
+            //--------------step2: collect everything the page needs
+            req.setAttribute("appRequest", request);//used for patient name, the name apprequest is to avoid the clash
+            req.setAttribute("documents", reviewService.getDocuments(id));// attached files
+            req.setAttribute("analyses", reviewService.getAnalyses(id));//information extraite card
+            req.setAttribute("activeAssessment", priorityService.getActiveAssessment(id));//used for priorite actuelle
             req.setAttribute("history", priorityService.getHistory(id));
-            req.setAttribute("priorityLabels", priorityLabels());
-            req.setAttribute("detail", new com.medipriority.dto.RequestRow(request));
+            req.setAttribute("priorityLabels", priorityLabels());// urgent, medium...
+            req.setAttribute("detail", new com.medipriority.dto.RequestRow(request));//used for reference, date, speciality, status label
             show(req, resp, "review", "Examen de la demande", "home");
         } catch (BusinessRuleException e) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -116,33 +120,42 @@ public class ProfessionalController extends HttpServlet {
 
     /** Envoie le fichier d'un document (même principe que l'espace patient : le fichier n'a pas d'adresse publique). */
     private void sendDocument(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path file;
-        MedicalDocument document;
-        Long documentId = parseId(req.getParameter("id"));
+        Path file; //box that holds the location of a file on the disk
+        MedicalDocument document; //box that holds the document record from the db
+        //-------------step1: which document?
+        Long documentId = parseId(req.getParameter("id"));// to digit
         if (documentId == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
+        //-------------step2: find and check permission
         try {
-            document = documentService.getDocumentForProfessional(userId(req), documentId);
-            file = documentService.getFilePath(document);
+            document = documentService.getDocumentForProfessional(userId(req), documentId);// module A method(dial Assia)
+            //checks if the user is professional
+            file = documentService.getFilePath(document);// returns the path where the files exists on the server's disk
         } catch (BusinessRuleException e) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-        if (!Files.exists(file)) {                      // document de démonstration : pas de vrai fichier sur le disque
+        //------------step3: is the file really on the disk?
+        if (!Files.exists(file)) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-        boolean download = "1".equals(req.getParameter("download"));
+        //------------step4: prepare the answer---
+        boolean download = "1".equals(req.getParameter("download"));// that 1 is to choose the download format, which is in this case attachment
+        //the browser saves the file to the Downloads folder
         String encodedName = URLEncoder.encode(document.getFileName(), StandardCharsets.UTF_8).replace("+", "%20");
 
         resp.setContentType(document.getContentType());
-        resp.setHeader("X-Content-Type-Options", "nosniff");
+        resp.setHeader("X-Content-Type-Options", "nosniff");// tells the browser what the file is(pdf, png...), and it must trust that type
         resp.setHeader("Cache-Control", "private, no-store");
         resp.setHeader("Content-Disposition", (download ? "attachment" : "inline") + "; filename*=UTF-8''" + encodedName);
-        resp.setContentLengthLong(Files.size(file));
+        //inline shows the file in the browser, attachment downloads it
+        resp.setContentLengthLong(Files.size(file));//tells the browser the size of the file
+        //send the bytes
         try (OutputStream out = resp.getOutputStream()) {
+            //output stream: abc class for writing a stream of 8-bit bytes to a destination like a file, memory buffer...
             Files.copy(file, out);
         }
     }
@@ -151,21 +164,26 @@ public class ProfessionalController extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        // 3 acts: /pro/analyze: calls reviewService.analyse
+        // /pro/correct: calls reviewService.correct
+        // /pro/priority: priorityService.validatePriority
+        /*----------------------Step1: protect the form (csrf attack) */
         req.setCharacterEncoding("UTF-8");
-        if (!CsrfToken.isValid(req)) {                  // formulaire qui ne vient pas de notre site
+        if (!CsrfToken.isValid(req)) { // verification, secret token(unique, rand and scrt value generated by a server)
             resp.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
-
+        /*-------------------Step2: read the basics------ */
         String path = req.getPathInfo() == null ? "" : req.getPathInfo();
         HttpSession session = req.getSession();
         Long requestId = parseId(req.getParameter("requestId"));
-
+        // 3 branches
         try {
-            if ("/analyze".equals(path)) {
+            if ("/analyze".equals(path)) {// analyze doc, store a success msg in the session
                 reviewService.analyze(requestId);
                 session.setAttribute("success", "Analyse des documents terminée. Vérifiez les informations extraites.");
-            } else if ("/correct".equals(path)) {
+
+            } else if ("/correct".equals(path)) {// reads the 4 fields the doctor typed
                 String date = req.getParameter("documentDate");
                 reviewService.correct(parseId(req.getParameter("analysisId")),
                         req.getParameter("documentType"),
@@ -173,13 +191,15 @@ public class ProfessionalController extends HttpServlet {
                         req.getParameter("mentionedSpecialty"),
                         req.getParameter("writtenRecommendation"));
                 session.setAttribute("success", "Informations corrigées.");
+
             } else if ("/priority".equals(path)) {
                 String level = req.getParameter("level");
                 priorityService.validatePriority(userId(req), requestId,
-                        level == null || level.isBlank() ? null : PriorityLevel.valueOf(level),
-                        req.getParameter("justification"));
+                        level == null || level.isBlank() ? null : PriorityLevel.valueOf(level),//enum value (urgente)
+                        req.getParameter("justification"));//btw the rules are in service, not here ofc
                 session.setAttribute("success", "Priorité validée.");
             }
+            //block of errors
         } catch (BusinessRuleException e) {
             session.setAttribute("error", e.getMessage());
         } catch (IllegalArgumentException e) {          // niveau de priorité inconnu ou date invalide
@@ -190,11 +210,12 @@ public class ProfessionalController extends HttpServlet {
 
     // ---------------------------------------------------------------- petites méthodes
 
-    private Long userId(HttpServletRequest req) {
+    private Long userId(HttpServletRequest req) { //reads the logged in user's number from the session
+    //the id never comes from the form, so nobody can pretend to be another doctor
         return (Long) req.getSession().getAttribute(SessionKeys.USER_ID);
     }
 
-    private Long parseId(String value) {
+    private Long parseId(String value) {//turns "7" to the number 7
         if (value == null || value.isBlank()) return null;
         try {
             return Long.valueOf(value);

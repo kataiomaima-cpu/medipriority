@@ -40,7 +40,8 @@ public class Ocr {
         } catch (IOException e) {
             throw new IOException("Tesseract est introuvable (voir README-MODULE-B.md).", e);
         }
-        try (InputStream out = process.getInputStream()) {
+        //this try is called try with ressources so that we don't write in the end out.close()
+        try (InputStream out = process.getInputStream()) {// the pipe through which Tesseract sends the text it prints(stdout)
             byte[] bytes = out.readAllBytes();
             if (!process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
@@ -57,11 +58,11 @@ public class Ocr {
     }
 
     private static String command() {
-        String fromEnv = System.getenv("MEDIPRIORITY_TESSERACT");
+        String fromEnv = System.getenv("MEDIPRIORITY_TESSERACT");// variable d'environment
         if (fromEnv != null && !fromEnv.isBlank()) return fromEnv;
-        String fromProperty = System.getProperty("medipriority.tesseract");
+        String fromProperty = System.getProperty("medipriority.tesseract");// system property
         if (fromProperty != null && !fromProperty.isBlank()) return fromProperty;
-        if (Files.isRegularFile(Paths.get(WINDOWS_DEFAULT))) return WINDOWS_DEFAULT;
-        return "tesseract";
+        if (Files.isRegularFile(Paths.get(WINDOWS_DEFAULT))) return WINDOWS_DEFAULT;// usual windows path
+        return "tesseract";// if not, this works if it's in the path
     }
 }

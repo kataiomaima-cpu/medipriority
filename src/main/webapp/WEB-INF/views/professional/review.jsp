@@ -87,10 +87,10 @@
     <div class="stack">
         <section class="panel">
             <div class="section-head"><svg class="icon"><use href="#ic-shield"/></svg><h2>Décision de priorité</h2></div>
-            <c:if test="${not empty active}">
+            <c:if test="${not empty activeAssessment}">
                 <p class="status-message"><svg class="icon"><use href="#ic-check-circle"/></svg>
-                    <span>Priorité actuelle : <strong><c:out value="${priorityLabels[active.level.name()]}"/></strong>
-                    — <c:out value="${active.justification}"/></span></p>
+                    <span>Priorité actuelle : <strong><c:out value="${priorityLabels[activeAssessment.level.name()]}"/></strong>
+                    — <c:out value="${activeAssessment.justification}"/></span></p>
             </c:if>
             <c:choose>
                 <c:when test="${appRequest.status == 'SCHEDULED'}">

@@ -1,8 +1,11 @@
 package com.medipriority.filter;
 
+import java.io.IOException; /*to check if this is an active personal */
+ 
 import com.medipriority.service.PatientGuard;
 import com.medipriority.util.CsrfToken;
 import com.medipriority.util.SessionKeys;
+
 import jakarta.ejb.EJB;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -13,7 +16,6 @@ import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import java.io.IOException;
 
 /**
  * Filtre = "gardien" placé devant TOUTES les URL /patient/*, avant les contrôleurs.
@@ -25,7 +27,9 @@ import java.io.IOException;
 @WebFilter("/patient/*")
 public class PatientAuthFilter implements Filter {
 
-    @EJB private PatientGuard guard;
+    @EJB private PatientGuard guard; /*this is an injection
+    we don't write new PatientGuard() 
+    the annotation tells wildfly to create the objct and hand it to me*/
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -33,7 +37,8 @@ public class PatientAuthFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
 
-        HttpSession session = req.getSession(false);
+        HttpSession session = req.getSession(false); /*give me the session if it exists
+        but don't create one */
         Long userId = (session == null) ? null : (Long) session.getAttribute(SessionKeys.USER_ID);
 
         if (userId == null) {

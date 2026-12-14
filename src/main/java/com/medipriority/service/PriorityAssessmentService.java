@@ -13,7 +13,7 @@ import java.util.List;
  * Module B : seul endroit où une priorité devient officielle.
  * Seul un professionnel peut décider, avec une justification. Rien n'est jamais décidé automatiquement.
  */
-@Stateless
+@Stateless // btw each method is ONE TRANSACTION
 public class PriorityAssessmentService {
 
     @PersistenceContext(unitName = "medipriorityPU")
