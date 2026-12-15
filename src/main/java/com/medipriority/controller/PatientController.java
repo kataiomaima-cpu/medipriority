@@ -60,7 +60,7 @@ public class PatientController extends PatientBaseController {
         // Demande suivie dans le panneau de droite : celle choisie (?suivi=12) ou, par défaut, la plus récente.
         // getMyRequest vérifie que la demande appartient bien au patient connecté.
         AppointmentRequest tracked = null;
-        Long wantedId = parseId(req.getParameter("suivi"));
+        Long wantedId = parseId(req.getParameter("suivi"));//pareid()convetire identifiant en Long
         if (wantedId != null) {
             tracked = requestService.getMyRequest(userId, wantedId);
         } else if (!recent.isEmpty()) {
@@ -80,7 +80,7 @@ public class PatientController extends PatientBaseController {
         String fullName = patient.getUser().getFullName();
         req.setAttribute("firstName", fullName.trim().split("\\s+")[0]);
         req.setAttribute("requests", rows);
-        moveFlashMessagesToRequest(req);
+        moveFlashMessagesToRequest(req);//Elle sert à transférer les messages temporaires de la session vers la requête pour permettre leur affichage.
         show(req, resp, "dashboard", "Accueil", "home");
     }
 

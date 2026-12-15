@@ -7,12 +7,12 @@ import jakarta.persistence.PersistenceContext;
 import java.util.List;
 
 /** Module A : accès aux patients. */
-@Stateless
+@Stateless //composant ejb
 public class PatientDAO {
 
     @PersistenceContext(unitName = "medipriorityPU")
     private EntityManager em;
-
+ 
     /** Le patient lié à un compte (User.id), ou null. Attention : User.id n'est PAS Patient.id. */
     public Patient findByUserId(Long userId) {
         List<Patient> list = em.createQuery("SELECT p FROM Patient p WHERE p.user.id = :userId", Patient.class)

@@ -44,19 +44,19 @@ public class DocumentController extends PatientBaseController {
         boolean download = "1".equals(req.getParameter("download"));
 
         resp.setContentType(document.getContentType());   // type vérifié à l'envoi (PDF, JPEG ou PNG), jamais du HTML
-        resp.setHeader("X-Content-Type-Options", "nosniff");
-        resp.setHeader("Cache-Control", "private, no-store");
-        resp.setHeader("Content-Disposition", (download ? "attachment" : "inline") + "; " + fileNameHeader(document.getFileName()));
+        resp.setHeader("X-Content-Type-Options", "nosniff");//nosniff indique au navigateur de respecter le type de contenu déclaré, sans essayer de le deviner.
+        resp.setHeader("Cache-Control", "private, no-store");//Demande aux caches de ne pas conserver le document confidentiel.
+        resp.setHeader("Content-Disposition", (download ? "attachment" : "inline") + "; " + fileNameHeader(document.getFileName()));//Choisit entre téléchargement (attachment) et affichage (inline
         resp.setContentLengthLong(Files.size(file));
 
-        try (OutputStream out = resp.getOutputStream()) {
-            Files.copy(file, out);
-        }
+        try (OutputStream out = resp.getOutputStream()) { //afficher vers le navig
+            Files.copy(file, out); //resp.getOutputStream()recupere le flux de la sortie de la requette
+        }//transmet le contenu binaire vers le navigateur
     }
 
     /** Partie « filename » de l'en-tête HTTP, encodée pour accepter les accents et empêcher toute injection dans l'en-tête. */
-    private String fileNameHeader(String fileName) {
-        String encoded = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");
+    private String fileNameHeader(String fileName) {//sécurise et adapte le nom du document pour son utilisation dans les en-têtes HTTP.
+        String encoded = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");//	Bilan%20m%C3%A9dical.pdf
         return "filename*=UTF-8''" + encoded;
-    }
+    }//filename* : indique que le nom du fichier est encodé
 }

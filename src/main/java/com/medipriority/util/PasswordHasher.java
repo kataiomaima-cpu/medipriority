@@ -25,7 +25,7 @@ public class PasswordHasher {
 
     private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
     private static final String PREFIX = "pbkdf2_sha256";
-    private static final int ITERATIONS = 600_000;
+    private static final int ITERATIONS = 600_000; //lisibilité
     private static final int SALT_BYTES = 16;
     private static final int KEY_BITS = 256;
 
@@ -35,7 +35,7 @@ public class PasswordHasher {
     public static String hash(String password) {
         byte[] salt = new byte[SALT_BYTES];
         RANDOM.nextBytes(salt);
-        byte[] key = derive(password, salt, ITERATIONS);
+        byte[] key = derive(password, salt, ITERATIONS);//effectue le calcule criptographie 
         return PREFIX + "$" + ITERATIONS + "$"
                 + Base64.getEncoder().encodeToString(salt) + "$"
                 + Base64.getEncoder().encodeToString(key);
@@ -45,13 +45,13 @@ public class PasswordHasher {
     public static boolean matches(String password, String storedHash) {
         if (password == null || storedHash == null) return false;
 
-        String[] parts = storedHash.split("\\$");
+        String[] parts = storedHash.split("\\$"); //separer
         if (parts.length != 4 || !parts[0].equals(PREFIX)) return false;
 
         try {
-            int iterations = Integer.parseInt(parts[1]);
-            byte[] salt = Base64.getDecoder().decode(parts[2]);
-            byte[] expected = Base64.getDecoder().decode(parts[3]);
+            int iterations = Integer.parseInt(parts[1]); //Convertit la chaîne "600000" en un entier 600000.
+            byte[] salt = Base64.getDecoder().decode(parts[2]);//byte[] salt = Base64.getDecoder().decode(parts[2]);
+            byte[] expected = Base64.getDecoder().decode(parts[3]);//byte[] expected = Base64.getDecoder().decode(parts[3]);
             byte[] actual = derive(password, salt, iterations);
             return MessageDigest.isEqual(expected, actual);   // comparaison à durée constante
         } catch (IllegalArgumentException e) {
@@ -60,9 +60,9 @@ public class PasswordHasher {
     }
 
     private static byte[] derive(String password, byte[] salt, int iterations) {
-        try {
+        try {                              //convertir le mot de passe en tableau de caractère
             PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, KEY_BITS);
-            return SecretKeyFactory.getInstance(ALGORITHM).generateSecret(spec).getEncoded();
+            return SecretKeyFactory.getInstance(ALGORITHM).generateSecret(spec).getEncoded();//SecretKeyFactory est donc une classe Java permettant de générer des clés cryptographiques selon un algorithme donné
         } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
             throw new IllegalStateException("Hachage du mot de passe impossible", e);
         }

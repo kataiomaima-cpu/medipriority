@@ -178,4 +178,4 @@ public class PatientService {
             errors.put("confirmPassword", "Les deux mots de passe ne sont pas identiques.");
         }
     }
-}
+}//h

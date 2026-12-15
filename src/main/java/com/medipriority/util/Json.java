@@ -65,4 +65,4 @@ public class Json {
         }
         sb.append('"');
     }
-}
+}//facilite la communication entre le backend java et le front end javascript

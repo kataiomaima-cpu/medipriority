@@ -41,7 +41,7 @@ public abstract class PatientBaseController extends HttpServlet {
         req.setAttribute("success", session.getAttribute("success"));
         req.setAttribute("error", session.getAttribute("error"));
         session.removeAttribute("success");
-        session.removeAttribute("error");
+        session.removeAttribute("error");//Supprime les messages de la session afin qu'ils ne soient pas affichés une deuxième fois lorsque le patient actualise la page.
     }
 
     /**
@@ -57,6 +57,6 @@ public abstract class PatientBaseController extends HttpServlet {
         req.setAttribute("currentInitials", Labels.initials(fullName));   // "Lina Bennani" -> "LB" (méthode du socle commun)
         req.setAttribute("pageTitle", title);
         req.setAttribute("active", active);
-        req.getRequestDispatcher("/WEB-INF/views/patient/" + view + ".jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/patient/" + view + ".jsp").forward(req, resp);//permet de transférer la requête du contrôleur vers une page JSP pour l'afficher au patient.
     }
 }

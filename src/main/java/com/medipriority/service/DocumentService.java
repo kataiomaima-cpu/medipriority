@@ -35,17 +35,17 @@ import java.util.logging.Logger;
 public class DocumentService {
 
     // ----- Limites (constantes faciles à modifier) -----
-    public static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024;   // 5 Mo
+    public static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024;   //convertir octet// 5 Mo //2*10
     public static final int MAX_FILES_PER_REQUEST = 5;
     public static final int MIN_FILES_PER_REQUEST = 0;                 // mettre 1 pour rendre un document obligatoire
     public static final String ALLOWED_FORMATS_TEXT = "PDF, JPG, JPEG ou PNG";
 
     // ----- Configuration du dossier de stockage -----
-    public static final String STORAGE_DIR_PROPERTY = "medipriority.documents.dir";
-    public static final String STORAGE_DIR_ENV = "MEDIPRIORITY_DOCUMENTS_DIR";
+    public static final String STORAGE_DIR_PROPERTY = "medipriority.documents.dir";//jvm
+    public static final String STORAGE_DIR_ENV = "MEDIPRIORITY_DOCUMENTS_DIR"; //windows(variable d'envirenement)
 
-    private static final int MAX_NAME_LENGTH = 150;
-    private static final Logger LOG = Logger.getLogger(DocumentService.class.getName());
+    private static final int MAX_NAME_LENGTH = 150; //caractere
+    private static final Logger LOG = Logger.getLogger(DocumentService.class.getName());//(logs)journal
 
     @EJB private PatientGuard guard;
     @EJB private ProfessionalGuard professionalGuard;
@@ -74,8 +74,8 @@ public class DocumentService {
         }
         return null;
     }
-
-    private String findProblem(UploadedFile file) {
+ 
+    private String findProblem(UploadedFile file) { //validation des document medical
         String name = cleanFileName(file.originalName());
         if (name == null) {
             return "Le nom d'un des fichiers n'est pas valide.";
@@ -86,7 +86,7 @@ public class DocumentService {
         if (file.size() > MAX_FILE_SIZE_BYTES) {
             return "Le fichier « " + name + " » dépasse " + (MAX_FILE_SIZE_BYTES / 1024 / 1024) + " Mo.";
         }
-        String extension = extensionOf(name);
+        String extension = extensionOf(name); //pdf jpg ..
         if (!extension.equals("pdf") && !extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
             return "Le fichier « " + name + " » n'est pas autorisé. Formats acceptés : " + ALLOWED_FORMATS_TEXT + ".";
         }
@@ -109,17 +109,17 @@ public class DocumentService {
         String extension = extensionOf(displayName);
         String storedName = UUID.randomUUID() + "." + (extension.equals("jpeg") ? "jpg" : extension);
 
-        Path target = getStorageDirectory().resolve(storedName);
+        Path target = getStorageDirectory().resolve(storedName); //C:\Users\Dell\medipriority-documents\550e8400-e29b-41d4-a716-446655440000.pdf
         try {
-            Files.createDirectories(target.getParent());
-            Files.write(target, file.content(), StandardOpenOption.CREATE_NEW);
+            Files.createDirectories(target.getParent());//reupere le dossier parent de fichier 
+            Files.write(target, file.content(), StandardOpenOption.CREATE_NEW); //Crée un nouveau fichier et refuse d'écraser un fichier existant.
         } catch (IOException e) {
             LOG.log(Level.SEVERE, "Écriture du document impossible", e);   // le détail reste dans le journal du serveur
             throw new BusinessRuleException("Le document n'a pas pu être enregistré. Veuillez réessayer plus tard.");
         }
 
         try {
-            MedicalDocument document = new MedicalDocument();
+            MedicalDocument document = new MedicalDocument(); //saub=vgarde sql
             document.setRequest(request);
             document.setFileName(displayName);
             document.setContentType(contentTypeFor(extension));   // déduit de la vérification, pas du navigateur
@@ -168,8 +168,8 @@ public class DocumentService {
 
     /** L'emplacement réel du fichier sur le disque. À n'utiliser que côté serveur (jamais affiché). */
     public Path getFilePath(MedicalDocument document) {
-        Path path = resolveInsideStorage(document.getStoredPath());
-        if (path == null || !Files.isRegularFile(path)) {
+        Path path = resolveInsideStorage(document.getStoredPath()); //construire le chemin
+        if (path == null || !Files.isRegularFile(path)) { //méthode prédéfinie de Java qui vérifie que le chemin désigne un fichier
             throw new BusinessRuleException("Le fichier de ce document est introuvable.");
         }
         return path;
@@ -184,14 +184,14 @@ public class DocumentService {
      *  3. par défaut : le dossier « medipriority-documents » du répertoire personnel de l'utilisateur qui lance WildFly.
      */
     public Path getStorageDirectory() {
-        String configured = System.getProperty(STORAGE_DIR_PROPERTY);
+        String configured = System.getProperty(STORAGE_DIR_PROPERTY);//méthode prédéfinie de Java qui récupère une propriété système de la JVM
         if (configured == null || configured.isBlank()) {
-            configured = System.getenv(STORAGE_DIR_ENV);
+            configured = System.getenv(STORAGE_DIR_ENV); //System.getenv() est une méthode prédéfinie de Java qui récupère une variable d'environnement du système d'exploitation
         }
         if (configured == null || configured.isBlank()) {
             configured = Paths.get(System.getProperty("user.home"), "medipriority-documents").toString();
         }
-        return Paths.get(configured).toAbsolutePath().normalize();
+        return Paths.get(configured).toAbsolutePath().normalize(); //supprimer les . 
     }
 
     /**

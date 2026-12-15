@@ -37,9 +37,9 @@ import java.util.Map;
  */
 @WebServlet("/patient/requests/*")
 @MultipartConfig(
-        fileSizeThreshold = 1024 * 1024,                                             // au-delà de 1 Mo, le fichier passe par le disque temporaire
-        maxFileSize = DocumentService.MAX_FILE_SIZE_BYTES,                           // 5 Mo par fichier
-        maxRequestSize = DocumentService.MAX_FILE_SIZE_BYTES * DocumentService.MAX_FILES_PER_REQUEST + 1024 * 1024)
+        fileSizeThreshold = 1024 * 1024, // au-delà de 1 Mo, le fichier passe par le disque temporaire
+        maxFileSize = DocumentService.MAX_FILE_SIZE_BYTES, // 5 Mo par fichier
+        maxRequestSize = DocumentService.MAX_FILE_SIZE_BYTES * DocumentService.MAX_FILES_PER_REQUEST + 1024 * 1024)//26 Mo
 public class RequestController extends PatientBaseController {
 
     @EJB private RequestService requestService;
@@ -47,7 +47,7 @@ public class RequestController extends PatientBaseController {
     // =================== AFFICHER ===================
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String path = req.getPathInfo() == null ? "/" : req.getPathInfo();
+        String path = req.getPathInfo() == null ? "/" : req.getPathInfo();//écupère la partie supplémentaire de l'UR
         try {
             switch (path) {
                 case "/":
@@ -77,7 +77,7 @@ public class RequestController extends PatientBaseController {
         req.setAttribute("requests", rows);
         req.setAttribute("statusOptions", RequestRow.statusOptions());
         req.setAttribute("selectedStatus", filter == null ? "" : filter.name());
-        moveFlashMessagesToRequest(req);
+        moveFlashMessagesToRequest(req);//Elle transfère les messages de succès et d'erreur de la session vers la requête,
         show(req, resp, "requests", "Mes demandes", "requests");
     }
 
@@ -98,7 +98,7 @@ public class RequestController extends PatientBaseController {
             documents.add(new DocumentRow(document));
         }
         req.setAttribute("documents", documents);
-        moveFlashMessagesToRequest(req);
+        moveFlashMessagesToRequest(req);//Transfère les messages de succès et d'erreur de la session vers la requête
         show(req, resp, "request-details", "Détails de la demande", "requests");
     }
 
@@ -147,7 +147,7 @@ public class RequestController extends PatientBaseController {
             req.setAttribute("specialtyValue", parseId(req.getParameter("specialtyId")));
             req.setAttribute("reasonValue", req.getParameter("reason"));
             show(req, resp, "request-form", "Nouvelle demande", "new");
-        } catch (BusinessRuleException e) {
+        } catch (BusinessRuleException e) {//errerur metier
             prepareFormPage(req);
             req.setAttribute("error", e.getMessage());
             req.setAttribute("specialtyValue", parseId(req.getParameter("specialtyId")));
@@ -163,7 +163,7 @@ public class RequestController extends PatientBaseController {
             boolean isDocumentField = "documents".equals(part.getName());
             String submittedName = part.getSubmittedFileName();
             if (isDocumentField && submittedName != null && !submittedName.isEmpty()) {
-                try (InputStream in = part.getInputStream()) {
+                try (InputStream in = part.getInputStream()) { //inputdtram class java permet de lire un flus d'octet
                     files.add(new UploadedFile(submittedName, in.readAllBytes()));
                 }
             }
@@ -186,7 +186,7 @@ public class RequestController extends PatientBaseController {
     private RequestStatus parseStatus(String value) {
         if (value == null || value.isBlank()) return null;
         try {
-            return RequestStatus.valueOf(value);
+            return RequestStatus.valueOf(value);// ""
         } catch (IllegalArgumentException e) {
             return null;
         }

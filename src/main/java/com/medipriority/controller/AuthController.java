@@ -57,7 +57,7 @@ public class AuthController extends HttpServlet {
 
         HttpSession session = req.getSession();
         req.setAttribute("csrfToken", CsrfToken.get(session));
-        moveFlashMessagesToRequest(req, session);
+        moveFlashMessagesToRequest(req, session);//tranmetre le message vers la requete
 
         if (path.equals("/register")) {
             req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);

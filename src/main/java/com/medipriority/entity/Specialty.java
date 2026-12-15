@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.*;
 import java.util.*;
 
-@Entity
+@Entity //t
 @Table(name = "specialties")
 public class Specialty {
 

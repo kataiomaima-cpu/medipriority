@@ -8,8 +8,8 @@ import java.util.*;
 @Table(name = "users")
 public class User {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id //definir la cle primaire
+    @GeneratedValue(strategy = GenerationType.IDENTITY) //auto increment
     private Long id;
 
     @Column(nullable = false, unique = true)

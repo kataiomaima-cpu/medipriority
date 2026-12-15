@@ -55,7 +55,7 @@ public class SpecialtyDAO {
     /** Noms des professionnels (module B) par spécialité : id de la spécialité -> noms triés. */
     public java.util.Map<Long, java.util.List<String>> professionalNames() {
         java.util.Map<Long, java.util.List<String>> map = new java.util.HashMap<>();
-        List<Object[]> rows = em.createQuery(
+        List<Object[]> rows = em.createQuery( //map c'est une stucture java qui assosier un clé a un valeur 
                 "SELECT p.specialty.id, p.user.fullName FROM Professional p WHERE p.specialty IS NOT NULL ORDER BY p.user.fullName",
                 Object[].class).getResultList();
         for (Object[] r : rows) map.computeIfAbsent((Long) r[0], k -> new java.util.ArrayList<>()).add((String) r[1]);

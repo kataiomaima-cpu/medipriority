@@ -20,7 +20,7 @@ public class AppointmentRequest {
     @JoinColumn(name = "specialty_id")
     private Specialty specialty;
 
-    @Column(length = 1000)
+    @Column(length = 1000) //varchar
     private String reason;
 
     @Enumerated(EnumType.STRING)
@@ -30,13 +30,13 @@ public class AppointmentRequest {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @OneToMany(mappedBy = "request")
+    @OneToMany(mappedBy = "request")//mappedBy indique que la relation est déjà définie dans l'autre entité, ici MedicalDocument, par un attribut Java nommé request.
     private List<MedicalDocument> documents = new ArrayList<>();
 
-    @PrePersist
+    @PrePersist //avant randre persistant
     void onCreate() {
         if (createdAt == null) createdAt = LocalDateTime.now();
-    }
+    }//recupere la date actuelle de serveur 
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

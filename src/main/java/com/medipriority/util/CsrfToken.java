@@ -15,6 +15,7 @@ import java.util.Base64;
  *  - get()     : crée le jeton (une fois par session) pour l'afficher dans les formulaires.
  *  - isValid() : vérifie, à chaque POST, que le jeton reçu est bien celui de la session.
  */
+
 public class CsrfToken {
 
     public static final String SESSION_KEY = "csrfToken";

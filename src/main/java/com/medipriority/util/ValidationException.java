@@ -13,11 +13,11 @@ public class ValidationException extends BusinessRuleException {
     private final Map<String, String> errors;
 
     public ValidationException(Map<String, String> errors) {
-        super(errors.isEmpty() ? "Données invalides." : errors.values().iterator().next());
-        this.errors = new LinkedHashMap<>(errors);
-    }
+        super(errors.isEmpty() ? "Données invalides." : errors.values().iterator().next());//Récupère le premier message selon l'ordre d'itération
+        this.errors = new LinkedHashMap<>(errors); //hashmap stocker les map
+    }//linkedhashmap conserve l'ordre d'iteration 
 
     public Map<String, String> getErrors() {
         return errors;
     }
-}
+} //Permet au contrôleur de récupérer toutes les erreurs afin de les transmettre à la JSP

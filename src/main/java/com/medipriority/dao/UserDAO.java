@@ -1,7 +1,7 @@
 package com.medipriority.dao;
 
 import com.medipriority.entity.User;
-import jakarta.ejb.Stateless;
+import jakarta.ejb.Stateless;//un composant EJB:entreprise javabeans
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.List;
@@ -10,8 +10,8 @@ import java.util.List;
 @Stateless
 public class UserDAO {
 
-    @PersistenceContext(unitName = "medipriorityPU")
-    private EntityManager em;
+    @PersistenceContext(unitName = "medipriorityPU") //demande a wildfly de fournir automatiquemnt un etitymanager
+    private EntityManager em; //interface jpa qui permet de rechercher enregister des entites
 
     public User find(Long id) {
         return em.find(User.class, id);

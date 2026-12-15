@@ -10,8 +10,8 @@ public class TimelineStep {
     private final String state;
 
     public TimelineStep(String label, String state) {
-        this.label = label;
-        this.state = state;
+        this.label = label;//non de etzpe
+        this.state = state;//etat de l'etape
     }
 
     public String getLabel() { return label; }
