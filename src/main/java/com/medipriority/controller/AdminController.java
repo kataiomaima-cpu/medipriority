@@ -54,6 +54,7 @@ public class AdminController extends HttpServlet {
     // =================== AFFICHER ===================
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        //On lit pathInfo s'il est vide , on prend /dashboard
         String path = req.getPathInfo();
         if (path == null || path.equals("/")) path = "/dashboard";
 
@@ -63,6 +64,7 @@ public class AdminController extends HttpServlet {
 
         // Message (succès / erreur) laissé par la dernière action POST
         HttpSession session = req.getSession();
+        //on copie success et error de la session vers la requête
         req.setAttribute("success", session.getAttribute("success"));
         req.setAttribute("error", session.getAttribute("error"));
         session.removeAttribute("success");
@@ -71,9 +73,13 @@ public class AdminController extends HttpServlet {
         // Utilisateur affiché en haut à droite + compteurs du menu (badge rouge et cloche)
         User me = guard.requireAdmin(userId(req));
         req.setAttribute("currentName", me.getFullName());
+        //Labels.initials(...) calcule les initiales (« AD »), affichées dans la pastille ronde
         req.setAttribute("currentInitials", Labels.initials(me.getFullName()));
+        //la file d attente triée:
         List<PriorityAssessment> queue = queueService.getQueue();
+        //waitingCount. C'est le badge rouge du menu et le point de la cloche
         req.setAttribute("waitingCount", queue.size());
+        //on parcourt la file avec stream() et filter pour ne garder que celles de niveau URGENT, puis count().
         req.setAttribute("urgentCount", queue.stream().filter(a -> a.getLevel() == PriorityLevel.URGENT).count());
 
         switch (path) {
@@ -86,7 +92,10 @@ public class AdminController extends HttpServlet {
             case "/specialties": {
                 List<SpecialtyRow> rows = specialtyService.rows();
                 req.setAttribute("rows", rows);
+                //statsService.specialtyKpis(...) calcule les 4 cartes de chiffres (actives, créneaux ouverts, patients en attente, rendez-vous du mois)
                 req.setAttribute("kpi", statsService.specialtyKpis(rows, queue));
+                //si l'URL contient ?edit=3, toLong convertit « 3 » en nombre et
+                // et specialtyService.get(3) renvoie cette spécialité
                 req.setAttribute("editing", specialtyService.get(toLong(req.getParameter("edit"))));   // ?edit=3 : pré-remplit le formulaire
                 show(req, resp, "specialties", "Spécialités et services", "ORGANISATION");
                 break;
@@ -95,15 +104,20 @@ public class AdminController extends HttpServlet {
             case "/slots":
                 req.setAttribute("rows", slotRows());
                 req.setAttribute("kpi", statsService.slotKpis());
+                //la liste des spécialités, pour les listes
+                //  déroulantes de filtre et du formulaire
                 req.setAttribute("specialties", specialtyService.list());
                 req.setAttribute("today", java.time.LocalDate.now());
+                //JSON de la fenetre "Attribuer un creneau"
                 req.setAttribute("assignJson", assignJson(queue));
                 show(req, resp, "slots", "Créneaux disponibles", "ORGANISATION");
                 break;
 
             case "/queue":
                 req.setAttribute("queue", queueRows(queue));
+                //calcule les trois panneaux:
                 req.setAttribute("side", statsService.queueSide(queue));
+                //liste des specialités :
                 req.setAttribute("specialties", specialtyService.list());
                 req.setAttribute("assignJson", assignJson(queue));
                 show(req, resp, "queue", "File d'attente", "FILE ET RENDEZ-VOUS");
@@ -167,13 +181,13 @@ public class AdminController extends HttpServlet {
                     session.setAttribute("success", created + " créneau(x) généré(s).");
                     break;
                 }
-
+                //btn attribuer
                 case "/queue/assign":
                     redirectTo = backTo(req.getParameter("from"), "/admin/queue");
                     appointmentService.assign(adminId, toLong(req.getParameter("requestId")), toLong(req.getParameter("slotId")));
                     session.setAttribute("success", "Rendez-vous attribué.");
                     break;
-
+                 //btn terminer ou annuler
                 case "/appointments/status":
                     redirectTo = "/admin/appointments";
                     appointmentService.changeStatus(adminId, toLong(req.getParameter("id")), toStatus(req.getParameter("status")));
@@ -197,9 +211,9 @@ public class AdminController extends HttpServlet {
     /** Choisit la JSP à afficher. "active" sert à surligner le menu de gauche, "crumb" est le petit titre au-dessus. */
     private void show(HttpServletRequest req, HttpServletResponse resp, String view, String title, String crumb)
             throws ServletException, IOException {
-        req.setAttribute("active", view);
-        req.setAttribute("pageTitle", title);
-        req.setAttribute("crumb", crumb);
+        req.setAttribute("active", view);//nom de la page
+        req.setAttribute("pageTitle", title);//titre de l onglet
+        req.setAttribute("crumb", crumb);//sous titre
         req.getRequestDispatcher("/WEB-INF/views/admin/" + view + ".jsp").forward(req, resp);
     }
 
@@ -217,7 +231,9 @@ public class AdminController extends HttpServlet {
     /** Historique d'un rendez-vous (fenêtre « Historique » de la page Rendez-vous). */
     private void sendHistoryJson(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         guard.requireAdmin(userId(req));
+        //On utilise json
         resp.setContentType("application/json;charset=UTF-8");
+        //no-store empeche le navigateur de garder la reponse en cachee
         resp.setHeader("Cache-Control", "no-store");
         List<Object> items = new ArrayList<>();
         try {
@@ -233,6 +249,7 @@ public class AdminController extends HttpServlet {
         } catch (BusinessRuleException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
         }
+        //json.write convertit la liste en texte json
         resp.getWriter().write(Json.write(items));
     }
 
@@ -269,6 +286,7 @@ public class AdminController extends HttpServlet {
                     lines.add(new String[]{"" + rank++, r.getPatientName(), r.getSpecialtyName(), r.getLevelLabel(), r.getJustification(), r.getCreatedText()});
         }
         resp.setContentType("text/csv;charset=UTF-8");
+        //telecharger pas afficher
         resp.setHeader("Content-Disposition", "attachment; filename=\"" + name + ".csv\"");
         PrintWriter out = resp.getWriter();
         out.write('\uFEFF');
@@ -282,7 +300,7 @@ public class AdminController extends HttpServlet {
     private String csv(String value) {
         return "\"" + (value == null ? "" : value.replace("\"", "\"\"")) + "\"";
     }
-
+    //transforme les entités en DTO pour que les JSP affichent plus simplement
     private List<QueueRow> queueRows(List<PriorityAssessment> queue) {
         List<QueueRow> rows = new ArrayList<>();
         for (PriorityAssessment a : queue) rows.add(new QueueRow(a));
@@ -294,7 +312,9 @@ public class AdminController extends HttpServlet {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime from = now.toLocalDate().atStartOfDay();        // on n'affiche pas les jours passés
         List<SlotRow> rows = new ArrayList<>();
+        // on parcours tous les creneaux de la base
         for (Slot s : adminService.listSlots()) {
+            
             if (s.getSlotStart().isBefore(from)) continue;
             rows.add(new SlotRow(s, pros.get(s.getSpecialty().getId()), now));
         }

@@ -61,22 +61,25 @@ public class SpecialtyService {
     /** id == null : ajout. id != null : modification. */
     public void save(Long adminUserId, Long id, String name, String description) {
         guard.requireAdmin(adminUserId);
-
+        //Nom non vide
         if (name == null || name.isBlank()) {
             throw new BusinessRuleException("Le nom de la spécialité est obligatoire.");
         }
         name = name.trim();
-
+        //On verifie si le nom de specialité existe deja
         Specialty sameName = dao.findByName(name);
         if (sameName != null && !sameName.getId().equals(id)) {
             throw new BusinessRuleException("Une spécialité nommée « " + name + " » existe déjà.");
         }
-
+        
         Specialty specialty;
+        //Si spécialité n existe pas on l a crée
         if (id == null) {
             specialty = new Specialty();
         } else {
+            // On modifie specialité existante
             specialty = dao.find(id);
+            // si specialité n existe pas 
             if (specialty == null) throw new BusinessRuleException("Spécialité introuvable.");
         }
         specialty.setName(name);

@@ -3,8 +3,8 @@
    1. menu, cloche
    2. fenêtres (dialog) : <button data-open="idDeLaFenetre">
    3. tableaux : recherche, filtres, onglets, tri
-   4. cases à cocher (suppression groupée)
-   5. fenêtre « Attribuer un créneau » et fenêtre « Historique »
+   4. fenêtre « Attribuer un créneau » et fenêtre « Historique »
+   (les blocs ci-dessous portent les mêmes numéros)
    ================================================================== */
 (function () {
   'use strict';
@@ -107,7 +107,7 @@
 
   });
 
-  /* ---------- 5a. Fenêtre « Attribuer un créneau » ---------- */
+  /* ---------- 4a. Fenêtre « Attribuer un créneau » ---------- */
   var dataEl = $('assignData');
   if (dataEl) {
     var D = JSON.parse(dataEl.textContent);
@@ -141,7 +141,7 @@
     });
   }
 
-  /* ---------- 5b. Fenêtre « Historique » d'un rendez-vous ---------- */
+  /* ---------- 4b. Fenêtre « Historique » d'un rendez-vous ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-history]');
     if (!b) return;

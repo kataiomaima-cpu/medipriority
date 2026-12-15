@@ -32,17 +32,18 @@ public class DashboardService {
     @EJB private SlotDAO slotDao;
     @EJB private AppointmentDAO appointmentDao;
     @EJB private SpecialtyDAO specialtyDao;
-
+//construit une grande Chaque bloc :Map qui devient du JSON
     public Map<String, Object> build(String adminName) {
         LocalDateTime now = LocalDateTime.now();
         LocalDate today = now.toLocalDate();
         DateTimeFormatter dayLabel = DateTimeFormatter.ofPattern("dd/MM");
-
+        //file d attente triée par priorité
         List<PriorityAssessment> queue = queueService.getQueue();
 
         // ---------- File d'attente par priorité ----------
         Map<String, Object> priority = new LinkedHashMap<>();
         for (PriorityLevel level : List.of(PriorityLevel.URGENT, PriorityLevel.HIGH, PriorityLevel.MEDIUM, PriorityLevel.LOW)) {
+            //nombre de demandes par niveau de priorité
             long n = queue.stream().filter(a -> a.getLevel() == level).count();
             priority.put(level.name().toLowerCase(), n);
         }
@@ -50,10 +51,13 @@ public class DashboardService {
 
         // ---------- Créneaux : libres / pris, par spécialité ----------
         Map<String, long[]> bySpecialty = new LinkedHashMap<>();   // nom -> {libres, pris, en attente}
+        //Initialise une entrée même pour les spécialités 
         for (Specialty s : specialtyDao.findAll()) bySpecialty.put(s.getName(), new long[3]);
         long freeSlots = 0, takenSlots = 0;
         for (Slot slot : slotDao.findAll()) {
-            if (slot.getSlotStart().toLocalDate().isBefore(today)) continue;     // on ignore le passé
+             // on ignore le passé
+            if (slot.getSlotStart().toLocalDate().isBefore(today)) continue;  
+            // Récupère (ou crée) le compteur de la spécialité du créneau. 
             long[] counters = bySpecialty.computeIfAbsent(slot.getSpecialty().getName(), k -> new long[3]);
             if (slot.isAvailable() && slot.getSlotStart().isAfter(now)) { counters[0]++; freeSlots++; }
             else if (!slot.isAvailable()) { counters[1]++; takenSlots++; }
@@ -63,6 +67,7 @@ public class DashboardService {
                 bySpecialty.computeIfAbsent(a.getRequest().getSpecialty().getName(), k -> new long[3])[2]++;
             }
         }
+        //Transforme la Map interne en liste de lignes JSON {name, free, taken, waiting}
         List<Object> specialties = new ArrayList<>();
         for (Map.Entry<String, long[]> e : bySpecialty.entrySet()) {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -79,9 +84,11 @@ public class DashboardService {
         long requestsToday = 0, requestsYesterday = 0;
         for (int i = 6; i >= 0; i--) {
             LocalDate day = today.minusDays(i);
+            // compte combien de demandes
             long n = created.stream().filter(d -> d.toLocalDate().equals(day)).count();
             reqLabels.add(day.format(dayLabel));
             reqValues.add(n);
+            //Mémorise aujourd’hui (i==0) et hier (i==1) 
             if (i == 0) requestsToday = n;
             if (i == 1) requestsYesterday = n;
         }
@@ -115,6 +122,7 @@ public class DashboardService {
         long oldestHours = 0;
         for (PriorityAssessment a : queue) {
             LocalDateTime createdAt = a.getRequest().getCreatedAt();
+            //le plus proche
             oldestHours = Math.max(oldestHours, Duration.between(createdAt, now).toHours());
             if (queueRows.size() >= 8) continue;
             Slot suggested = a.getRequest().getSpecialty() == null ? null : earliest.get(a.getRequest().getSpecialty().getId());

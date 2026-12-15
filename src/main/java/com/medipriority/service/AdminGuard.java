@@ -10,7 +10,7 @@ import jakarta.persistence.PersistenceContext;
 /** Module C : l'endroit UNIQUE qui vérifie "cet utilisateur est un administrateur actif" (comme ProfessionalGuard pour B). */
 @Stateless
 public class AdminGuard {
-
+    //Preciser le nom d unité de persistance à utiliser
     @PersistenceContext(unitName = "medipriorityPU")
     private EntityManager em;
 

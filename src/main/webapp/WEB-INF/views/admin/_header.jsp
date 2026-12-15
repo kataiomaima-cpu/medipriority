@@ -53,6 +53,7 @@
   <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11v1a10 10 0 1 1-6-9"/><path d="M22 4L12 14l-3-3"/></symbol>
   <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></symbol>
   <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 6h13M3 12h9M3 18h5M17 8v12M13 16l4 4 4-4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
 </svg>
 
@@ -81,6 +82,12 @@
     <div class="avatar lg">${currentInitials}</div>
     <div><b><c:out value="${currentName}"/></b><small>Administrateur</small></div>
   </div>
+  <form method="post" action="${pageContext.request.contextPath}/logout" style="margin:0">
+    <input type="hidden" name="csrf" value="${csrfToken}">
+    <button type="submit" style="display:flex;align-items:center;gap:10px;width:100%;padding:13px 18px;background:none;border:0;border-top:1px solid rgba(255,255,255,.07);color:#cbd5e1;font:inherit;font-size:13.5px;cursor:pointer">
+      <svg class="i"><use href="#i-logout"/></svg>Déconnexion
+    </button>
+  </form>
 </aside>
 
 <div class="main">

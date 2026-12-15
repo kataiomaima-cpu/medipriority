@@ -44,7 +44,7 @@ public class AdminService {
     /** La date et l'heure arrivent du formulaire sous forme de texte (2026-11-25 et 09:30). */
     public void addSlot(Long adminUserId, Long specialtyId, String date, String time) {
         guard.requireAdmin(adminUserId);
-
+        //darori une spécialité 
         Specialty specialty = specialtyId == null ? null : specialtyDao.find(specialtyId);
         if (specialty == null) throw new BusinessRuleException("Choisissez une spécialité.");
 
@@ -54,17 +54,19 @@ public class AdminService {
         } catch (DateTimeParseException | NullPointerException e) {
             throw new BusinessRuleException("Date ou heure invalide.");
         }
+        //créneau passé
         if (start.isBefore(LocalDateTime.now())) {
             throw new BusinessRuleException("Le créneau doit être dans le futur.");
         }
+        //creneau déjà existe
         if (slotDao.exists(specialtyId, start)) {
             throw new BusinessRuleException("Ce créneau existe déjà pour cette spécialité.");
         }
 
-        Slot slot = new Slot();
-        slot.setSpecialty(specialty);
+        Slot slot = new Slot();//creer 
+        slot.setSpecialty(specialty);//lier creneau et specialité
         slot.setSlotStart(start);
-        slot.setSlotEnd(start.plusMinutes(SLOT_MINUTES));
+        slot.setSlotEnd(start.plusMinutes(SLOT_MINUTES));//calculer directement +30 min
         slotDao.save(slot);
     }
 
@@ -99,12 +101,15 @@ public class AdminService {
         if (!end.isAfter(start)) throw new BusinessRuleException("L'heure de fin doit être après l'heure de début.");
 
         List<Specialty> targets = new ArrayList<>();
+        //si specialité n est pas precisée
         if (specialtyId == null) {
             targets.addAll(specialtyDao.findAll());
         } else {
+            //on ajoute creneau pour la specialité en parametre
             Specialty s = specialtyDao.find(specialtyId);
             if (s != null) targets.add(s);
         }
+        //aucune specialité specifiée
         if (targets.isEmpty()) throw new BusinessRuleException("Aucune spécialité à planifier.");
 
         LocalDateTime now = LocalDateTime.now();
@@ -128,11 +133,14 @@ public class AdminService {
     /** Débuts de créneaux (pas de 30 min) du lundi au vendredi, entre start et end, sur N jours. */
     public static List<LocalDateTime> generateStarts(LocalDate firstDay, int days, LocalTime start, LocalTime end) {
         List<LocalDateTime> starts = new ArrayList<>();
+        //calcule les minutes depuis minuit
         int from = start.toSecondOfDay() / 60, to = end.toSecondOfDay() / 60;
         for (int d = 0; d < days; d++) {
             LocalDate day = firstDay.plusDays(d);
+            //sauter samedi et dimanche
             if (day.getDayOfWeek().getValue() >= 6) continue;                 // samedi, dimanche
             for (int m = from; m + SLOT_MINUTES <= to; m += SLOT_MINUTES) {
+                //passer des minutes en heure
                 starts.add(day.atTime(m / 60, m % 60));
             }
         }
@@ -141,36 +149,21 @@ public class AdminService {
 
     /** Nombre de créneaux qui se chevauchent pour une même spécialité (« conflits détectés »). */
     public static int countConflicts(List<Slot> slots) {
+        //   Map<Long, List<Slot>> bySpecialty = new HashMap<>();
         Map<Long, List<Slot>> bySpecialty = new HashMap<>();
+        //crée la liste de cette spécialité si elle n'existe pas encore
         for (Slot s : slots) bySpecialty.computeIfAbsent(s.getSpecialty().getId(), k -> new ArrayList<>()).add(s);
         int conflicts = 0;
         for (List<Slot> list : bySpecialty.values()) {
+            //Comparer 2 slots compare leurs getSlotStart
             list.sort(Comparator.comparing(Slot::getSlotStart));
             for (int i = 1; i < list.size(); i++) {
+                //Si son début est avant la fin du précédent, ils se chevauchent
                 if (list.get(i).getSlotStart().isBefore(list.get(i - 1).getSlotEnd())) conflicts++;
             }
         }
         return conflicts;
     }
 
-    // ---------- Statistiques simples ----------
-    public DashboardStats stats() {
-        DashboardStats s = new DashboardStats();
-        s.setSpecialties(specialtyDao.count());
-        s.setAvailableSlots(slotDao.countAvailable());
-        s.setPlanned(appointmentDao.countByStatus(AppointmentStatus.PLANNED));
-        s.setTotalRequests(queueDao.countRequests());
 
-        List<PriorityAssessment> queue = queueService.getQueue();
-        s.setWaiting(queue.size());
-        for (PriorityAssessment a : queue) {
-            switch (a.getLevel()) {
-                case URGENT -> s.setUrgent(s.getUrgent() + 1);
-                case HIGH -> s.setHigh(s.getHigh() + 1);
-                case MEDIUM -> s.setMedium(s.getMedium() + 1);
-                case LOW -> s.setLow(s.getLow() + 1);
-            }
-        }
-        return s;
-    }
 }

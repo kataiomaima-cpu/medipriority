@@ -1,3 +1,5 @@
+
+
 package com.medipriority.service;
 
 import com.medipriority.dao.AppointmentDAO;
@@ -11,6 +13,7 @@ import com.medipriority.util.BusinessRuleException;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import java.util.List;
+
 
 /**
  * Module C : attribution d'un créneau à une demande, puis suivi du statut du rendez-vous.
@@ -40,7 +43,7 @@ public class AppointmentService {
     /** Attribue un créneau libre à une demande de la file. */
     public void assign(Long adminUserId, Long requestId, Long slotId) {
         User admin = guard.requireAdmin(adminUserId);
-
+        //on cherche demande 
         AppointmentRequest request = requestId == null ? null : queueDao.findRequest(requestId);
         if (request == null) throw new BusinessRuleException("Demande introuvable.");
 
@@ -48,7 +51,7 @@ public class AppointmentService {
         if (request.getStatus() != RequestStatus.PRIORITIZED || assessmentDao.findActiveByRequest(requestId) == null) {
             throw new BusinessRuleException("Cette demande n'a pas de priorité validée par un professionnel.");
         }
-
+        //on cherche le creneau
         Slot slot = slotId == null ? null : slotDao.findForUpdate(slotId);
         if (slot == null) throw new BusinessRuleException("Créneau introuvable.");
         if (!slot.isAvailable()) throw new BusinessRuleException("Ce créneau n'est plus disponible.");
@@ -56,12 +59,14 @@ public class AppointmentService {
             throw new BusinessRuleException("Le créneau n'appartient pas à la spécialité de la demande.");
         }
 
-        // Le modèle commun a une relation 1-1 demande/rendez-vous : si un rendez-vous annulé existe déjà, on le réutilise.
+        // Le modèle commun a une relation 1-1 demande/rendez-vous :
+        //  si un rendez-vous annulé existe déjà, on le réutilise.
         Appointment appointment = appointmentDao.findByRequest(requestId);
         if (appointment == null) {
             appointment = new Appointment();
             appointment.setRequest(request);
         }
+        //on modifie le debut et fin du RDV
         appointment.setSlotStart(slot.getSlotStart());
         appointment.setSlotEnd(slot.getSlotEnd());
         appointment.setStatus(AppointmentStatus.PLANNED);
@@ -80,9 +85,11 @@ public class AppointmentService {
 
         Appointment appointment = appointmentId == null ? null : appointmentDao.find(appointmentId);
         if (appointment == null) throw new BusinessRuleException("Rendez-vous introuvable.");
+        // deja terminé
         if (appointment.getStatus() != AppointmentStatus.PLANNED) {
             throw new BusinessRuleException("Ce rendez-vous est déjà clôturé.");
         }
+        //verifier status
         if (newStatus != AppointmentStatus.DONE && newStatus != AppointmentStatus.CANCELLED) {
             throw new BusinessRuleException("Statut invalide.");
         }

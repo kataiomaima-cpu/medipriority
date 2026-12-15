@@ -22,7 +22,7 @@ import java.util.List;
 public class QueueService {
 
     @EJB private QueueDAO dao;
-
+    //lire les priorités actives 
     public List<PriorityAssessment> getQueue() {
         return sort(dao.findWaiting());
     }
@@ -30,6 +30,7 @@ public class QueueService {
     /** Méthode "pure" (sans base de données) : facile à tester. */
     public static List<PriorityAssessment> sort(List<PriorityAssessment> list) {
         List<PriorityAssessment> sorted = new ArrayList<>(list);
+        
         sorted.sort(Comparator
                 .comparing((PriorityAssessment a) -> a.getLevel(), Comparator.reverseOrder())   // URGENT en premier
                 .thenComparing(a -> a.getRequest().getCreatedAt()));                             // puis le plus ancien
